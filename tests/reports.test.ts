@@ -96,7 +96,7 @@ test("a daily carries an uncovered hot story with an official post even when sel
       via: "fetch", publishedAt: at, discoveredAt: at,
     });
     await sql`INSERT INTO analyses (article_id, input_revision, origin, relevance, category, title_zh, summary_zh, score, selected)
-              VALUES (${articleId}, 1, 'rule', 'pass', 'ai-products', ${`标题 ${n}`}, ${`摘要 ${n}`}, ${opts.score}, ${Boolean(opts.selected)})`;
+              VALUES (${articleId}, 1, 'rule', 'pass', 'industry', ${`标题 ${n}`}, ${`摘要 ${n}`}, ${opts.score}, ${Boolean(opts.selected)})`;
     await sql`INSERT INTO fact_articles (fact_id, article_id, role) VALUES (${factId}, ${articleId}, 'report')`;
     await sql`INSERT INTO story_signals (story_id, article_id, participant_key, source_id, kind, observed_at)
               VALUES (${storyId}, ${articleId}, ${`p:${sourceId}`}, ${sourceId}, 'editorial', ${at})`;
@@ -268,12 +268,6 @@ test("a daily carries high-consensus non-official mega-stories and aligns model 
   const megaItem = await addEditorial(mediaSrc, megaStory, megaFact, { score: 72, category: "industry" });
   await addHotSignals(megaStory, 9);
 
-  // 2. Non-official commentary (opinion) at 10 participants and high score: must NOT be rescued.
-  const opinionStory = await createStory("mega-opinion");
-  const opinionFact = await createFact(opinionStory, "Commentator");
-  const opinionItem = await addEditorial(mediaSrc, opinionStory, opinionFact, { score: 72, category: "opinion", tags: ["大佬观点"] });
-  await addHotSignals(opinionStory, 9);
-
   // 3. Non-official low-score (< 65) at 10 participants: must NOT be rescued.
   const noisyStory = await createStory("mega-low");
   const noisyFact = await createFact(noisyStory, "Rumor");
@@ -290,55 +284,54 @@ test("a daily carries high-consensus non-official mega-stories and aligns model 
   await addEditorial(mediaSrc2, mixedStory, mixedMediaFact, { score: 72, category: "industry" });
   await addHotSignals(mixedStory, 8);
 
-  // 4. Model-release event led by an official ai-products post whose same fact has a media ai-models+模型发布 sibling:
-  // aligned into ai-models section and counted in modelsReleased.
+  // 4. Model-release event led by an official industry post whose same fact has a media ai+模型发布 sibling:
+  // aligned into ai section and counted in modelsReleased.
   const modelStory = await createStory("model-launch-via-product-post");
   const modelFact = await createFact(modelStory, "千问创作");
   const modelOfficialItem = await addEditorial(officialSrc, modelStory, modelFact, {
-    score: 80, selected: true, category: "ai-products", tags: ["产品更新"],
+    score: 80, selected: true, category: "industry", tags: ["产品更新"],
   });
   await addEditorial(mediaSrc, modelStory, modelFact, {
-    score: 70, selected: false, category: "ai-models", tags: ["模型发布"],
+    score: 70, selected: false, category: "ai", tags: ["模型发布"],
   });
 
-  // 4b. Media-led ai-products fact (2 sources) paired with an official sibling ai-models+模型发布 fact (1 source):
-  // aligned into ai-models section and counted in modelsReleased as an official launch.
+  // 4b. Media-led industry fact (2 sources) paired with an official sibling ai+模型发布 fact (1 source):
+  // aligned into ai section and counted in modelsReleased as an official launch.
   const siblingStory = await createStory("model-launch-media-lead-official-sibling");
   const siblingMediaFact = await createFact(siblingStory, "Product Launch");
   const siblingMediaItem = await addEditorial(mediaSrc, siblingStory, siblingMediaFact, {
-    score: 80, selected: true, category: "ai-products", tags: ["产品更新"],
+    score: 80, selected: true, category: "industry", tags: ["产品更新"],
   });
   await addEditorial(mediaSrc2, siblingStory, siblingMediaFact, {
-    score: 78, selected: true, category: "ai-products", tags: ["产品更新"],
+    score: 78, selected: true, category: "industry", tags: ["产品更新"],
   });
   const siblingOffFact = await createFact(siblingStory, "千问创作");
   await addEditorial(officialSrc, siblingStory, siblingOffFact, {
-    score: 79, selected: true, category: "ai-models", tags: ["模型发布"],
+    score: 79, selected: true, category: "ai", tags: ["模型发布"],
   });
 
-  // 5. Paper event whose same fact has an ai-models+模型发布 sibling: paper must NOT be coerced into ai-models.
+  // 5. Security event whose same fact has an ai+模型发布 sibling: security must NOT be coerced into ai.
   const paperStory = await createStory("paper-stays-paper");
   const paperFact = await createFact(paperStory, "千问创作");
   const paperItem = await addEditorial(officialSrc, paperStory, paperFact, {
-    score: 80, selected: true, category: "paper", tags: ["论文/研究"],
+    score: 80, selected: true, category: "security", tags: ["安全事件"],
   });
   await addEditorial(mediaSrc, paperStory, paperFact, {
-    score: 70, selected: false, category: "ai-models", tags: ["模型发布"],
+    score: 70, selected: false, category: "ai", tags: ["模型发布"],
   });
 
   const edition = await dailyEdition(day, start, end);
   const byId = new Map(edition.entries.map((e) => [e.entry.itemId, e]));
   const allIds = new Set(edition.entries.flatMap((e) => [e.entry.itemId, ...(e.entry.related ?? []).map((r) => r.itemId)]));
   assert.equal(byId.get(megaItem)?.entry.fillIn, true, "10-participant non-official news (score >= 65) is carried");
-  assert.equal(byId.has(opinionItem), false, "commentary categories stay out of non-official fill-ins");
   assert.equal(byId.has(noisyItem), false, "non-official stories below score 65 stay out");
   assert.equal(byId.get(mixedOffItem)?.entry.fillIn, true, "official missed fact leads when story has an official post");
   assert.equal(allIds.has(mixedMediaItem), false, "non-official consensus fact does not hijack or attach as related when story has an official missed fact");
-  assert.equal(byId.get(modelOfficialItem)?.category, "ai-models", "model launch led by product post aligns to ai-models");
+  assert.equal(byId.get(modelOfficialItem)?.category, "ai", "model launch led by product post aligns to ai");
   assert.ok(byId.get(modelOfficialItem)?.tags.includes("模型发布"));
-  assert.equal(byId.get(siblingMediaItem)?.category, "ai-models", "media-led product fact with official model-release sibling aligns to ai-models");
+  assert.equal(byId.get(siblingMediaItem)?.category, "ai", "media-led product fact with official model-release sibling aligns to ai");
   assert.ok((byId.get(siblingMediaItem)?.authority ?? 3) < 3, "official sibling release grants official release authority");
-  assert.equal(byId.get(paperItem)?.category, "paper", "paper stays paper even with a model-release sibling");
+  assert.equal(byId.get(paperItem)?.category, "security", "security stays security even with a model-release sibling");
 
   await composeDaily(day, "test-compose");
   const loaded = await loadReport("daily", day);

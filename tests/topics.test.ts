@@ -55,13 +55,13 @@ test("a company topic takes the articles about it, not the ones that only mentio
   const about = await report({ at: hoursAgo(30), title: `Claude Code 推出插件 ${T}`, subjects: ["anthropic"] });
   const product = await report({ at: hoursAgo(31), title: `Sonnet 新版上线 ${T}`, subjects: ["anthropic"] });
   const english = await report({ at: hoursAgo(32), title: `新模型发布 ${T}`, originalTitle: `Anthropic launches a model ${T}`, subjects: ["anthropic", "openai"] });
-  const subpoena = await report({ at: hoursAgo(33), title: `加州检察长向 OpenAI 发出传票 ${T}`, subjects: ["openai", "anthropic", "hugging-face"] });
+  const subpoena = await report({ at: hoursAgo(33), title: `加州检察长向 OpenAI 发出传票 ${T}`, subjects: ["openai", "anthropic", "qwen"] });
   const lowerCase = await report({ at: hoursAgo(34), title: `openai 公布新的安全框架 ${T}`, subjects: ["openai", "anthropic"] });
   const pact = await report({ at: hoursAgo(35), title: `二十余家科技公司签署安全协议 ${T}`, subjects: ["openai", "anthropic", "google"] });
-  const metadata = await report({ at: hoursAgo(36), title: `Metadata 标准发布，OpenAI 参与 ${T}`, subjects: ["meta", "openai"] });
-  const adjacent = await report({ at: hoursAgo(37), title: `发布Meta的新模型 ${T}`, subjects: ["meta", "openai"] });
+  const metadata = await report({ at: hoursAgo(36), title: `Metadata 标准发布，OpenAI 参与 ${T}`, subjects: ["tencent", "openai"] });
+  const adjacent = await report({ at: hoursAgo(37), title: `发布腾讯的新模型 ${T}`, subjects: ["tencent", "openai"] });
   const headline = await report({ at: hoursAgo(38), title: `Anthropic 被一篇盘点提到 ${T}`, subjects: ["google"] });
-  const agent = await report({ at: hoursAgo(39), title: `智能体框架发布 ${T}`, tags: ["Agent"] });
+  const agent = await report({ at: hoursAgo(39), title: `智能体框架发布 ${T}`, tags: ["AI Agent"] });
 
   const anthropic = await members("anthropic");
   for (const id of [about, product, english]) assert.ok(anthropic.includes(id), "about Anthropic");
@@ -69,9 +69,9 @@ test("a company topic takes the articles about it, not the ones that only mentio
   const openai = await members("openai");
   for (const id of [subpoena, lowerCase, metadata]) assert.ok(openai.includes(id), "about OpenAI");
   for (const id of [english, pact]) assert.ok(!openai.includes(id), "only mentions OpenAI");
-  const meta = await members("meta");
-  assert.ok(meta.includes(adjacent), "Meta next to Chinese text");
-  assert.ok(!meta.includes(metadata), "Metadata is not Meta");
+  const tencent = await members("tencent");
+  assert.ok(tencent.includes(adjacent), "Tencent next to Chinese text");
+  assert.ok(!tencent.includes(metadata), "Metadata is not Tencent");
   assert.ok((await members("agent")).includes(agent), "a technical direction takes its tag");
 
   // The article page names the topics it belongs to.
@@ -87,13 +87,13 @@ test("a company topic takes the articles about it, not the ones that only mentio
 
 test("an article page says which of its tags are a topic's own", async () => {
   // A direction's or a form's tags, and the tag cards show for a company (its subject tag is never shown).
-  const id = await report({ at: hoursAgo(3), title: `Anthropic 开源智能体框架 ${T}`, subjects: ["anthropic", "openai"], tags: ["Agent", "开源/仓库", "Anthropic", "OpenAI", "框架"] });
+  const id = await report({ at: hoursAgo(3), title: `Anthropic 开源智能体框架 ${T}`, subjects: ["anthropic", "openai"], tags: ["AI Agent", "开源", "Anthropic", "OpenAI", "框架"] });
   const res = await app.inject({ method: "GET", url: `/api/site/items/${id}` });
   const body = JSON.parse(res.body) as { tags: string[]; tagTopics: Record<string, string>; topics: Array<{ slug: string }> };
-  assert.deepEqual(body.tags, ["模型发布", "Agent", "开源/仓库", "Anthropic", "OpenAI", "框架"]);
-  assert.deepEqual(body.tagTopics, { "模型发布": "model-releases", Agent: "agent", "开源/仓库": "open-source", Anthropic: "anthropic", OpenAI: "openai" });
+  assert.deepEqual(body.tags, ["模型发布", "AI Agent", "开源", "Anthropic", "OpenAI"]);
+  assert.deepEqual(body.tagTopics, { "模型发布": "model-releases", "AI Agent": "agent", Anthropic: "anthropic", OpenAI: "openai" });
   // The company its title does not name is a topic of the tag, not of the article.
-  assert.deepEqual(body.topics.map((t) => t.slug), ["anthropic", "agent", "open-source", "model-releases"]);
+  assert.deepEqual(body.topics.map((t) => t.slug), ["anthropic", "agent", "model-releases"]);
 });
 
 test("renaming a company topic keeps its old full name usable for search", async () => {
@@ -107,7 +107,7 @@ test("renaming a company topic keeps its old full name usable for search", async
 
 test("a story page names the topics of its reports", async () => {
   const launch = await story(`智能体框架 V2 发布 ${T}`);
-  await report({ source: OFFICIAL, at: hoursAgo(26), title: `智能体框架 V2 发布 ${T}`, tags: ["Agent"], fact: await fact(launch.id, "发布 V2") });
+  await report({ source: OFFICIAL, at: hoursAgo(26), title: `智能体框架 V2 发布 ${T}`, tags: ["AI Agent"], fact: await fact(launch.id, "发布 V2") });
   assert.deepEqual(await topicsOfStory(launch.id), [{ slug: "agent", name: "Agent 智能体" }, { slug: "model-releases", name: "模型发布" }]);
 });
 
@@ -126,15 +126,15 @@ test("withdrawn articles stay out of lists and counts", async () => {
 // A page past the end once had content: as a topic's pages shrink, its address leads to the last page, for
 // now only (307), since the page comes back as the topic grows; a permanent redirect would outlive it.
 test("every topic has a page; unknown topics have none, and a page past the end leads to the last one", async () => {
-  const empty = await page("cursor");
+  const empty = await page("shein");
   assert.equal(empty.topic.indexable, false, "a topic without content is not indexed");
   assert.deepEqual(empty.items, []);
   assert.equal(await loadTopicPage("not-a-topic", 1, new Date()), null);
-  assert.equal(await loadTopicPage("cursor", 2, new Date()), null);
+  assert.equal(await loadTopicPage("shein", 2, new Date()), null);
   for (const base of ["/api/site", ...(ENGLISH ? ["/api/site/en"] : [])]) {
-    const past = await app.inject({ method: "GET", url: `${base}/topics/cursor?page=2` });
+    const past = await app.inject({ method: "GET", url: `${base}/topics/shein?page=2` });
     assert.equal(past.statusCode, 307, "for now, not for good");
-    assert.equal(past.headers.location, `${base}/topics/cursor?page=1`);
+    assert.equal(past.headers.location, `${base}/topics/shein?page=1`);
     assert.deepEqual(JSON.parse(past.body), { mergedInto: "1" });
     assert.equal((await app.inject({ method: "GET", url: `${base}/topics/not-a-topic?page=2` })).statusCode, 404);
   }

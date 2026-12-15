@@ -116,7 +116,7 @@ const api = fakeApi((url, res) => {
     const it1 = feedItem({
       id: "home-card-1",
       title: locale === "en" ? "OpenAI releases reasoning model" : "OpenAI 发布新推理模型",
-      tags: ["模型发布", "Agent", "OpenAI"],
+      tags: ["模型发布", "AI Agent", "OpenAI"],
     });
     const it2 = feedItem({
       id: "home-card-2",
@@ -216,7 +216,7 @@ test("expanded industry/topics.json covers all ENTITIES + RAG/search and /topics
   for (const id of Object.keys(ENTITIES)) {
     assert.ok(entityIds.has(id), `entity ${id} must have a topic in industry/topics.json`);
   }
-  assert.ok(slugs.has("rag") && slugs.has("search"), "RAG and search tags must have field topics");
+  assert.ok(slugs.has("ecommerce") && slugs.has("payment-fintech"), "e-commerce and payments tags must have field topics");
   for (const t of pack.topics) {
     assert.ok(TOPIC_EN[t.slug]?.name && TOPIC_EN[t.slug]?.definition, `TOPIC_EN must define ${t.slug}`);
   }
