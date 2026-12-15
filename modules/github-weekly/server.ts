@@ -1,0 +1,63 @@
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { defineServerModule } from "@aihot/backend/modules";
+import { collectionEnabled } from "@aihot/backend/config";
+import { siteUrl } from "@aihot/backend/publication/links";
+import { readWeekly, refreshWeekly, weekWindow } from "./backend/weekly.ts";
+
+export default defineServerModule({
+  name: "github-weekly",
+  tables: {
+    github_weekly_weeks: "core",
+    github_weekly_entries: "core",
+  },
+  schedules: [
+    {
+      name: "github-weekly.refresh",
+      cron: "20 8 * * 1",
+      missed: "once",
+      when: () => collectionEnabled(),
+      hasWork: (result) => Number((result as { count?: number } | null)?.count ?? 0) > 0,
+      run: async () => {
+        const snapshot = await refreshWeekly();
+        return { weekStart: snapshot.weekStart, weekEnd: snapshot.weekEnd, source: snapshot.source, count: snapshot.entries.length };
+      },
+    },
+  ],
+  start: async () => {
+    if (!collectionEnabled()) return;
+    const expected = weekWindow(new Date()).weekStart;
+    const current = await readWeekly().catch(() => null);
+    if (!current?.issue || current.issue.weekStart < expected) {
+      await refreshWeekly(new Date()).catch(() => undefined);
+    }
+  },
+  http: (app) => {
+    app.get("/api/modules/github-weekly", async (req: FastifyRequest, reply: FastifyReply) => {
+      const raw = (req.query as { week?: unknown } | undefined)?.week;
+      const week = typeof raw === "string" ? raw : null;
+      if (week !== null && !/^\d{4}-\d{2}-\d{2}$/.test(week)) {
+        return reply.code(400).header("Cache-Control", "no-store").send({ error: "invalid_week" });
+      }
+      try {
+        const data = await readWeekly(week);
+        return reply.header("Cache-Control", "public, max-age=300, s-maxage=300").send(data);
+      } catch {
+        return reply.code(503).header("Cache-Control", "no-store").send({ error: "unavailable" });
+      }
+    });
+  },
+  llms: () => ({
+    pages: [`- [GitHub 周榜](${siteUrl("/github-weekly")}): 每周 GitHub 热点项目 Top10，含仓库简介、语言与 Star 数据`],
+  }),
+  sitemap: {
+    entries: async () => {
+      const latest = await readWeekly().catch(() => null);
+      return [{
+        loc: "/github-weekly",
+        lastmod: latest?.issue ? new Date(latest.issue.fetchedAt) : null,
+        changefreq: "weekly",
+        priority: 0.7,
+      }];
+    },
+  },
+});
