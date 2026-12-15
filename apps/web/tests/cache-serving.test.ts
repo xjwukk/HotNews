@@ -90,7 +90,7 @@ test("unrelated publications leave a filtered list reusable but advance the upda
   const item = feedItem({ id: "cached-item", title: "First report" });
   let freshness = "2026-12-11T02:00:00Z";
   t.mock.method(globalThis, "fetch", async (url: string) => Response.json({
-    filters: { channel: "all", category: null, tag: "Agent", q: new URL(url).searchParams.get("q"), tab: "time" },
+    filters: { channel: "all", category: null, tag: "AI Agent", q: new URL(url).searchParams.get("q"), tab: "time" },
     items: [item], page: 1, pageCount: 1, total: 1, todayCount: 0, freshness,
   }));
   const paths = ["/all?tag=Agent", "/all.data?tag=Agent", "/all?tag=Agent&q=report", "/all.data?tag=Agent&q=report"];

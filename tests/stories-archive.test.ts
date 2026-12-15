@@ -47,8 +47,8 @@ async function seedReport(opts: {
   await sql`INSERT INTO publications (article_id, source_id, title, summary, url, timeline_at, discovered_at, sort_at,
       selected, seat, eligible, indexable, visibility, visible_after, channel, category, body_mode, tags, story_id, fact_id, updated_at)
     VALUES (${opts.id}, ${opts.sourceId}, ${opts.title}, ${opts.summary}, ${`https://example.org/${opts.id}`},
-      ${opts.at}, ${opts.at}, ${opts.at}, true, true, true, true, 'public', ${opts.at}, 'news', 'ai-models', 'full',
-      ${opts.tags ?? ["模型发布", "Agent"]}, ${opts.storyId ?? null}, ${opts.factId ?? null}, ${opts.at})`;
+      ${opts.at}, ${opts.at}, ${opts.at}, true, true, true, true, 'public', ${opts.at}, 'news', 'ai', 'full',
+      ${opts.tags ?? ["模型发布", "AI Agent"]}, ${opts.storyId ?? null}, ${opts.factId ?? null}, ${opts.at})`;
 }
 
 async function seedStory(opts: {
