@@ -11,17 +11,17 @@
 `itemType` 必须八选一：
 
 - `model_release`：AI 模型或大版本发布更新
-- `product_update`：互联网/AI 产品、功能、平台规则或定价的发布与更新
-- `company_event`：组织人事、业务调整、合作、诉讼、经营动作等公司动态
+- `product_update`：互联网/AI 产品、功能、平台规则、定价，以及算力芯片、消费电子、PC 硬件的新品发布与更新
+- `company_event`：组织人事、业务调整、合作、诉讼、经营动作等公司动态；也包括电竞赛事、赛果与战队转会
 - `policy_regulation`：监管政策、执法处罚、约谈通报、数据合规要求
 - `security_incident`：漏洞、数据泄露、网络攻击、安全研究与安全产品事件
 - `market_finance`：融资、并购、财报、IPO、估值、市场份额
 - `opinion_analysis`：观点、行业判断、复盘、访谈或分析
 - `tutorial_explainer`：教程、科普、解读或评测
 
-优先级：发模型选 model_release；发产品/功能/规则/定价选 product_update；政策和处罚选 policy_regulation；安全漏洞与攻击选 security_incident；融资并购财报选 market_finance；人事/合作/诉讼/业务调整选 company_event；观点评论选 opinion_analysis；教程解析评测选 tutorial_explainer。
+优先级：发模型选 model_release；发产品/功能/规则/定价、芯片与数码新品选 product_update；政策和处罚选 policy_regulation；安全漏洞与攻击选 security_incident；融资并购财报选 market_finance；人事/合作/诉讼/业务调整、赛事与转会选 company_event；观点评论选 opinion_analysis；教程解析评测选 tutorial_explainer。
 
-输出前检查 `itemType` 与第一个分类标签是否自洽：`model_release` 对应“模型发布”，`product_update` 对应“产品更新”，`company_event` 对应“公司动态”或“行业动态”，`policy_regulation` 对应“监管政策”或“处罚/执法”或“数据合规”，`security_incident` 对应“安全事件”或“漏洞/攻击”，`market_finance` 对应“融资/并购”或“财报/业绩”，`opinion_analysis` 对应“观点/分析”，`tutorial_explainer` 对应“教程/实践”。如果二者冲突，按当前材料的核心事件修正后再输出。
+输出前检查 `itemType` 与第一个分类标签是否自洽：`model_release` 对应“模型发布”，`product_update` 对应“产品更新”“数码/硬件”“算力/芯片”或“AI 应用”，`company_event` 对应“公司动态”“行业动态”“赛事/赛果”或“转会/阵容”，`policy_regulation` 对应“监管政策”或“处罚/执法”或“数据合规”，`security_incident` 对应“安全事件”或“漏洞/攻击”，`market_finance` 对应“融资/并购”或“财报/业绩”，`opinion_analysis` 对应“观点/分析”，`tutorial_explainer` 对应“教程/实践”。如果二者冲突，按当前材料的核心事件修正后再输出。
 
 ## 作者角色
 
@@ -33,12 +33,12 @@
 
 ## 标签
 
-`tags` 输出 1–6 个字符串。第一个必须从以下分类标签中选一个：产品更新、模型发布、公司动态、监管政策、处罚/执法、数据合规、安全事件、漏洞/攻击、融资/并购、财报/业绩、平台规则、社交/内容、支付/金融科技、AI 应用、行业动态、观点/分析、教程/实践、其他。
+`tags` 输出 1–6 个字符串。第一个必须从以下分类标签中选一个：产品更新、模型发布、算力/芯片、数码/硬件、公司动态、监管政策、处罚/执法、数据合规、安全事件、漏洞/攻击、融资/并购、财报/业绩、平台规则、社交/内容、支付/金融科技、AI 应用、赛事/赛果、转会/阵容、行业动态、观点/分析、教程/实践、其他。
 
 其后可选 0–5 个适用标签，并且只能来自以下两个白名单：
 
-- 主题：电商、本地生活、短视频、直播、内容社区、即时零售、出海、跨境支付、数字人民币、数据出境、个人信息保护、算法治理、反垄断、漏洞管理、AI 应用、大模型、AI Agent、多模态、具身智能、AI 安全、开源
-- 实体：阿里、腾讯、字节跳动、美团、京东、拼多多、百度、快手、小红书、微博、哔哩哔哩、网易、蚂蚁集团、滴滴、携程、SHEIN、网信办、工信部、央行、金融监管总局、奇安信、360、OpenAI、Anthropic、DeepSeek、Google、月之暗面、智谱、MiniMax
+- 主题：电商、本地生活、短视频、直播、内容社区、即时零售、出海、跨境支付、数字人民币、数据出境、个人信息保护、算法治理、反垄断、漏洞管理、AI 应用、大模型、AI Agent、多模态、具身智能、AI 安全、开源、AI 编程、算力、GPU、数据中心、端侧算力、芯片、手机、PC 硬件、可穿戴、影像、音频、游戏、电竞、CS2、Major
+- 实体：阿里、腾讯、字节跳动、美团、京东、拼多多、百度、快手、小红书、微博、哔哩哔哩、网易、蚂蚁集团、滴滴、携程、SHEIN、知乎、网信办、工信部、市场监管总局、国家数据局、央行、金融监管总局、信通院、奇安信、360、OpenAI、Anthropic、DeepSeek、Google、xAI、月之暗面、智谱、MiniMax、英伟达、AMD、英特尔、台积电、三星、高通、联发科、美光、博通、SK海力士、中芯国际、寒武纪、海光、华为、小米、苹果、OPPO、vivo、荣耀、一加、真我、联想、戴尔、惠普、华硕、微星、技嘉、索尼、任天堂、Valve、完美世界、大疆、影石、罗技、雷蛇、漫步者、森海塞尔、NAVI、FaZe、Vitality、Spirit、G2、MOUZ、Liquid、Astralis、FURIA、TYLOO、Rare Atom、Lynn Vision、The MongolZ
 
 正文中即使明确出现了白名单之外的公司或机构，也不要把它们放进 `tags`。不要创造白名单之外的标签。没有适用的主题或实体时，只返回第一个分类标签。
 

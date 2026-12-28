@@ -3,17 +3,17 @@
     {
       "key": "company",
       "name": "公司与平台",
-      "blurb": "追踪重点互联网公司与 AI 公司的最新动作"
+      "blurb": "追踪重点 AI、芯片、消费电子与互联网公司的最新动作"
     },
     {
       "key": "field",
       "name": "行业方向",
-      "blurb": "按赛道深挖：电商、本地生活、内容社区、网络安全、支付与 AI……"
+      "blurb": "按赛道深挖：大模型与AI应用、算力芯片、消费电子、社交内容、网络安全与 CS2……"
     },
     {
       "key": "genre",
       "name": "内容类型",
-      "blurb": "按内容形式看：产品更新、模型发布、监管政策、安全事件……"
+      "blurb": "按内容形式看：产品更新、模型发布、赛事转会、监管政策、安全事件……"
     }
   ],
   "topics": [
@@ -460,6 +460,169 @@
       "group": "company",
       "entityId": "unionpay",
       "definition": "银联、云闪付与支付清算业务动态。"
+    },
+    {
+      "slug": "nvidia",
+      "name": "英伟达",
+      "group": "company",
+      "entityId": "nvidia",
+      "definition": "GPU、数据中心与 AI 芯片的最新动态，以及英伟达的财报、产品和供应进展。"
+    },
+    {
+      "slug": "amd",
+      "name": "AMD",
+      "group": "company",
+      "entityId": "amd",
+      "definition": "GPU、CPU 与数据中心芯片的产品发布、竞争和经营动态。"
+    },
+    {
+      "slug": "intel",
+      "name": "英特尔",
+      "group": "company",
+      "entityId": "intel",
+      "definition": "PC 处理器、数据中心芯片、代工业务与英特尔的重组和经营动态。"
+    },
+    {
+      "slug": "tsmc",
+      "name": "台积电",
+      "group": "company",
+      "entityId": "tsmc",
+      "definition": "先进制程、产能扩张和代工价格动态，以及台积电的营收与客户进展。"
+    },
+    {
+      "slug": "apple",
+      "name": "苹果",
+      "group": "company",
+      "entityId": "apple",
+      "definition": "iPhone、iPad、Mac、可穿戴与苹果的芯片、系统和产品发布动态。"
+    },
+    {
+      "slug": "huawei",
+      "name": "华为",
+      "group": "company",
+      "entityId": "huawei",
+      "definition": "华为手机、鸿蒙系统、麒麟与昇腾芯片，以及华为的终端和云业务动态。"
+    },
+    {
+      "slug": "xiaomi",
+      "name": "小米",
+      "group": "company",
+      "entityId": "xiaomi",
+      "definition": "小米手机、汽车、IoT 与澎湃 OS 的产品和经营动态。"
+    },
+    {
+      "slug": "samsung",
+      "name": "三星",
+      "group": "company",
+      "entityId": "samsung",
+      "definition": "三星手机、存储芯片、代工和显示业务的发布与经营动态。"
+    },
+    {
+      "slug": "qualcomm",
+      "name": "高通",
+      "group": "company",
+      "entityId": "qualcomm",
+      "definition": "骁龙芯片、端侧 AI 与高通在手机、汽车和 PC 领域的进展。"
+    },
+    {
+      "slug": "valve",
+      "name": "Valve",
+      "group": "company",
+      "entityId": "valve",
+      "definition": "Valve 官方更新，以及 Steam、CS2 等产品与平台的规则和动态。"
+    },
+    {
+      "slug": "ai-coding",
+      "name": "AI 编程",
+      "group": "field",
+      "tags": [
+        "AI 编程"
+      ],
+      "definition": "AI 编程工具、代码助手、CLI 与自动化编程的产品和实践动态。"
+    },
+    {
+      "slug": "ai-compute",
+      "name": "算力与芯片",
+      "group": "field",
+      "tags": [
+        "算力",
+        "芯片",
+        "GPU",
+        "数据中心",
+        "端侧算力"
+      ],
+      "definition": "AI 芯片、GPU、数据中心与端侧算力的产品、产能和格局变化。"
+    },
+    {
+      "slug": "consumer-tech",
+      "name": "数码与消费电子",
+      "group": "field",
+      "tags": [
+        "手机",
+        "PC 硬件",
+        "可穿戴",
+        "影像",
+        "音频"
+      ],
+      "definition": "手机、PC 硬件、可穿戴、影像与音频产品的新品和行业动态。"
+    },
+    {
+      "slug": "pc-hardware",
+      "name": "PC 硬件",
+      "group": "field",
+      "tags": [
+        "PC 硬件"
+      ],
+      "definition": "CPU、显卡、主板、整机与外设的发布、评测和价格动态。"
+    },
+    {
+      "slug": "esports",
+      "name": "电竞",
+      "group": "field",
+      "tags": [
+        "电竞",
+        "赛事/赛果",
+        "转会/阵容"
+      ],
+      "definition": "电竞赛事、赛果、战队与选手转会动态。"
+    },
+    {
+      "slug": "cs2",
+      "name": "CS2热点资讯",
+      "group": "field",
+      "tags": [
+        "CS2",
+        "Major"
+      ],
+      "definition": "《反恐精英2》的职业赛事、版本更新与社区热点。"
+    },
+    {
+      "slug": "zhihu",
+      "name": "知乎",
+      "group": "company",
+      "entityId": "zhihu",
+      "definition": "知乎的产品、内容生态、创作者与商业化动态。"
+    },
+    {
+      "slug": "mediatek",
+      "name": "联发科",
+      "group": "company",
+      "entityId": "mediatek",
+      "definition": "天玑芯片、手机 SoC 与端侧 AI 的产品和市场动态。"
+    },
+    {
+      "slug": "micron",
+      "name": "美光",
+      "group": "company",
+      "entityId": "micron",
+      "definition": "HBM、DRAM 与 NAND 存储芯片的产能、价格和产品动态。"
+    },
+    {
+      "slug": "perfectworld",
+      "name": "完美世界",
+      "group": "company",
+      "entityId": "perfectworld",
+      "definition": "完美世界电竞与 CS2 国服的赛事、运营和公告动态。"
     }
   ]
 }

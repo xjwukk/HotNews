@@ -12,12 +12,13 @@
  * feedLabel 是分类 RSS 标题里的名字（不写就用 label）。公开接口、RSS 和 MCP 里要把一类并进另一类发布，写在站点设置里（site/site.ts 的 PUBLIC_CATEGORIES）。
  */
 export const CATEGORIES = [
-  { key: "industry", tagColor: "orange", label: "综合热点", feedLabel: "互联网综合热点", section: "综合热点", guide: "互联网平台与公司的一般经营动态：组织人事、业务调整、合作、诉讼、财报、融资并购、IPO、行业格局与平台规则变化等。不属于监管、社交内容、网络安全、金融科技或 AI 的具体动态放这里。" },
-  { key: "regulation", tagColor: "indigo", label: "监管/数据合规", feedLabel: "互联网监管与数据合规", section: "监管与数据合规", guide: "互联网监管政策与法律法规，网信办、工信部、市场监管总局、国家数据局等部门的公告、征求意见、处罚与通报，算法备案与治理、数据出境、个人信息保护、反垄断、未成年人保护、网络安全审查等合规事项。" },
-  { key: "social", tagColor: "turquoise", label: "社交/内容社区", feedLabel: "社交与内容社区", section: "社交与内容社区", guide: "微信、抖音、小红书、微博、B站、快手、知乎等社交与内容社区平台的产品功能、规则与运营变化，创作者与内容生态，短视频、直播、内容消费和社区治理。平台上的电商交易与支付问题分别归综合热点或金融科技。" },
-  { key: "security", tagColor: "red", label: "网络安全", feedLabel: "网络安全", section: "网络安全", guide: "安全漏洞与利用、数据泄露、勒索与 DDoS 攻击、APT 与供应链攻击、安全厂商与安全研究、攻防演练、漏洞赏金、安全产品发布和网络安全事件调查进展。涉及个人信息保护法规的归监管/数据合规。" },
-  { key: "fintech", tagColor: "green", label: "金融科技/支付", feedLabel: "金融科技与支付", section: "金融科技与支付", guide: "支付牌照与清算、互联网支付与跨境支付、数字人民币、助贷与互联网保险理财、消费金融、反洗钱与断卡行动、金融科技产品发布与相关监管动态。" },
-  { key: "ai", tagColor: "violet", label: "AI 热点", feedLabel: "AI 热点", section: "AI 热点", guide: "AI 模型发布与更新、AI 产品与应用落地、AI 公司经营与人事、AI 监管政策、AI 安全事件与行业格局变化。纯学术论文、教程和评测榜单只在直接影响行业格局或引发广泛关注时收录。" },
+  { key: "ai", tagColor: "violet", label: "大模型与AI应用", feedLabel: "大模型与AI应用", section: "大模型与AI应用", guide: "大语言模型与多模态模型的发布、版本更新、开源权重与 API 变化；Agent/智能体、AI 编程工具（代码助手、IDE、CLI、代码评审与自动化编程）、AI 应用产品与落地、AI 公司经营与人事、AI 监管与 AI 安全事件。纯学术论文、教程和评测榜单只在直接影响行业格局或引发广泛关注时收录。" },
+  { key: "compute", tagColor: "yellow", label: "算力与芯片", feedLabel: "算力与芯片", section: "算力与芯片", guide: "AI 芯片与 GPU、CPU/SoC 中的算力与端侧 NPU、HBM 与存储、先进制程与封装、服务器与网络设备、数据中心建设与运营、算力租赁与云算力价格、芯片公司的经营与产能动态。消费级整机、外设和手机新品归数码与消费电子。" },
+  { key: "consumer", tagColor: "blue", label: "数码与消费电子", feedLabel: "数码与消费电子", section: "数码与消费电子", guide: "手机、平板、PC、可穿戴（手表、耳机、AR/VR）、影像设备（相机、运动相机、无人机）、音频产品（耳机、音箱）、PC 主机硬件（CPU、显卡、主板、整机、外设）的新品发布、评测、价格与供应链动态。纯 AI 模型与数据中心算力动态归对应类别。" },
+  { key: "social", tagColor: "turquoise", label: "社交与内容社区", feedLabel: "社交与内容社区", section: "社交与内容社区", guide: "微信、抖音、小红书、微博、B站、快手、知乎等社交与内容社区平台的产品功能、规则与运营变化，创作者与内容生态，短视频、直播、内容消费和社区治理。平台上的电商交易与支付问题归互联网与平台动态。" },
+  { key: "industry", tagColor: "orange", label: "互联网与平台动态", feedLabel: "互联网与平台动态", section: "互联网与平台动态", guide: "互联网平台与公司的一般经营动态：组织人事、业务调整、合作、诉讼、财报、融资并购、IPO、行业格局与平台规则变化等。不属于大模型与AI应用、算力与芯片、数码与消费电子、社交内容、安全与数据合规或 CS2 的互联网动态放这里。" },
+  { key: "security", tagColor: "red", label: "安全与数据合规", feedLabel: "安全与数据合规", section: "安全与数据合规", guide: "安全漏洞与利用、数据泄露、勒索与 DDoS 攻击、APT 与供应链攻击、安全厂商与安全研究、攻防演练、漏洞赏金和安全事件调查；以及网信办、工信部、国家数据局等部门的监管政策、执法处罚、算法备案与治理、数据出境、个人信息保护、反垄断、未成年人保护、网络安全审查等合规事项。" },
+  { key: "cs2", tagColor: "carmine", label: "CS2热点资讯", feedLabel: "CS2热点资讯", section: "CS2热点资讯", guide: "《反恐精英2》（Counter-Strike 2 / CS2）职业赛事与赛果、战队与选手转会、Major 与各大赛事赛程、Valve 官方版本更新与地图/武器/经济改动、赛事主办与行业动态、社区热点和饰品交易大事件。攻略教程、博彩推广与低质盘点不收。" },
 ] as const satisfies ReadonlyArray<{ key: string; tagColor: string; label: string; feedLabel?: string; section: string; guide: string; commentary?: true }>;
 
 /**
@@ -28,7 +29,7 @@ export const CATEGORIES = [
 export const RELEASE: { category: string; tag: string; unit: string } | null = { category: "ai", tag: "模型发布", unit: "个新模型" };
 
 /** 周报月报的总述可以直接写、不必在报道里找到出处的行业通用词（小写）。站名会自动算进去。 */
-export const PLAIN_TERMS: readonly string[] = ["ai", "app", "api", "dau", "mau", "gmv", "ceo", "ipo", "saas", "llm", "agent"];
+export const PLAIN_TERMS: readonly string[] = ["ai", "app", "api", "dau", "mau", "gmv", "ceo", "ipo", "saas", "llm", "agent", "gpu", "cpu", "npu", "hbm", "soc", "dram", "oled", "cs2", "major", "steam"];
 
 /**
  * 内容理解一步给每篇资料判的“内容类型”（写在 prompts/content-understanding.md 里，改了类型要同步改那份提示词）。
@@ -40,21 +41,25 @@ export const ITEM_TYPES = ["model_release", "product_update", "company_event", "
 
 /** 每篇资料的第一个标签必须是这些“分类标签”之一。 */
 export const CATEGORY_TAGS = [
-  "产品更新", "模型发布", "公司动态", "监管政策", "处罚/执法", "数据合规", "安全事件", "漏洞/攻击",
-  "融资/并购", "财报/业绩", "平台规则", "社交/内容", "支付/金融科技", "AI 应用", "行业动态", "观点/分析", "教程/实践", "其他",
+  "产品更新", "模型发布", "算力/芯片", "数码/硬件", "公司动态", "监管政策", "处罚/执法", "数据合规", "安全事件", "漏洞/攻击",
+  "融资/并购", "财报/业绩", "平台规则", "社交/内容", "支付/金融科技", "AI 应用", "赛事/赛果", "转会/阵容", "行业动态", "观点/分析", "教程/实践", "其他",
 ] as const;
 
 /** 可选的主题标签。 */
 export const TOPIC_TAGS = [
   "电商", "本地生活", "短视频", "直播", "内容社区", "即时零售", "出海", "跨境支付", "数字人民币", "数据出境",
   "个人信息保护", "算法治理", "反垄断", "漏洞管理", "AI 应用", "大模型", "AI Agent", "多模态", "具身智能", "AI 安全", "开源",
+  "AI 编程", "算力", "GPU", "数据中心", "端侧算力", "芯片", "手机", "PC 硬件", "可穿戴", "影像", "音频", "游戏", "电竞", "CS2", "Major",
 ] as const;
 
-/** 可选的实体标签（公司、机构、平台）。 */
+/** 可选的实体标签（公司、机构、平台、战队）。 */
 export const ENTITY_TAGS = [
-  "阿里", "腾讯", "字节跳动", "美团", "京东", "拼多多", "百度", "快手", "小红书", "微博", "哔哩哔哩", "网易", "蚂蚁集团", "滴滴", "携程", "SHEIN",
-  "网信办", "工信部", "央行", "金融监管总局", "奇安信", "360",
-  "OpenAI", "Anthropic", "DeepSeek", "Google", "月之暗面", "智谱", "MiniMax",
+  "阿里", "腾讯", "字节跳动", "美团", "京东", "拼多多", "百度", "快手", "小红书", "微博", "哔哩哔哩", "网易", "蚂蚁集团", "滴滴", "携程", "SHEIN", "知乎",
+  "网信办", "工信部", "市场监管总局", "国家数据局", "央行", "金融监管总局", "信通院", "奇安信", "360",
+  "OpenAI", "Anthropic", "DeepSeek", "Google", "xAI", "月之暗面", "智谱", "MiniMax",
+  "英伟达", "AMD", "英特尔", "台积电", "三星", "高通", "联发科", "美光", "博通", "SK海力士", "中芯国际", "寒武纪", "海光",
+  "华为", "小米", "苹果", "OPPO", "vivo", "荣耀", "一加", "真我", "联想", "戴尔", "惠普", "华硕", "微星", "技嘉", "索尼", "任天堂", "Valve", "完美世界", "大疆", "影石", "罗技", "雷蛇", "漫步者", "森海塞尔",
+  "NAVI", "FaZe", "Vitality", "Spirit", "G2", "MOUZ", "Liquid", "Astralis", "FURIA", "TYLOO", "Rare Atom", "Lynn Vision", "The MongolZ",
 ] as const;
 
 /** 模型常写的近义词，统一成词表里的写法。 */
@@ -76,6 +81,21 @@ export const TAG_SYNONYMS: Readonly<Record<string, string>> = {
   跨境支付: "跨境支付", 数字人民币: "数字人民币", 数据出境: "数据出境", 个人信息保护: "个人信息保护",
   算法治理: "算法治理", 反垄断: "反垄断", 漏洞管理: "漏洞管理", "AI Agent": "AI Agent",
   多模态: "多模态", 具身智能: "具身智能", "AI 安全": "AI 安全", 开源: "开源",
+  AI编程: "AI 编程", "AI 编程工具": "AI 编程", "AI编程工具": "AI 编程", 编程助手: "AI 编程", 代码助手: "AI 编程", 编程工具: "AI 编程",
+  智能体: "AI Agent", agent: "AI Agent", Agent: "AI Agent",
+  显卡: "GPU", gpu: "GPU", AI芯片: "芯片", "AI 芯片": "芯片", 芯片: "芯片", 半导体: "芯片", 晶圆: "芯片",
+  IDC: "数据中心", 数据中心: "数据中心",
+  端侧: "端侧算力", 端侧AI: "端侧算力", "端侧 AI": "端侧算力",
+  PC硬件: "PC 硬件", "PC 硬件": "PC 硬件",
+  消费电子: "数码/硬件", 硬件: "数码/硬件", 数码: "数码/硬件", 外设: "数码/硬件", 硬件发布: "数码/硬件",
+  智能手机: "手机",
+  可穿戴设备: "可穿戴", 手表: "可穿戴",
+  耳机: "音频", 音箱: "音频",
+  相机: "影像", 摄影: "影像",
+  电竞赛事: "电竞", 赛事: "赛事/赛果", 赛果: "赛事/赛果", 比赛: "赛事/赛果", 战绩: "赛事/赛果",
+  转会: "转会/阵容", 阵容: "转会/阵容", 签约: "转会/阵容", 阵容变动: "转会/阵容",
+  反恐精英: "CS2", CSGO: "CS2", "Counter-Strike": "CS2", counterstrike: "CS2", major: "Major", MAJOR: "Major",
+  版本更新: "产品更新",
 };
 
 /** 网页前端展示的标签名：把内部斜杠写法换成自然短词，null 表示不对读者展示（存储、接口与后台仍保留原标签）。 */
@@ -89,6 +109,10 @@ export const TAG_DISPLAY: Readonly<Record<string, string | null>> = {
   "支付/金融科技": "金融科技",
   "社交/内容": "社交内容",
   "AI 应用": "AI 应用",
+  "算力/芯片": "算力芯片",
+  "数码/硬件": "数码硬件",
+  "赛事/赛果": "赛事",
+  "转会/阵容": "转会",
 };
 
 // ── 公司与主体 ──────────────────────────────────────────────────────────────────────────
@@ -136,6 +160,20 @@ export const ENTITIES: Record<string, { name: string; displayTag: string | null;
   qianxin: { name: "奇安信", displayTag: null, aliases: ["奇安信", "QiAnXin"], orgNames: ["奇安信", "奇安信集团"] },
   "360": { name: "360", displayTag: null, aliases: ["360", "三六零", "360安全"], orgNames: ["360", "三六零", "360安全中心"] },
   unionpay: { name: "中国银联", displayTag: null, aliases: ["中国银联", "银联", "云闪付", "UnionPay"], orgNames: ["中国银联", "银联", "云闪付"] },
+  zhihu: { name: "知乎", displayTag: "知乎", aliases: ["知乎", "Zhihu"], orgNames: ["知乎", "Zhihu"] },
+  nvidia: { name: "英伟达", displayTag: "英伟达", aliases: ["英伟达", "NVIDIA", "Nvidia", "GeForce", "RTX", "CUDA", "Blackwell", "Rubin"], orgNames: ["英伟达", "NVIDIA"], otherNames: ["GeForce", "CUDA", "RTX", "Blackwell", "Rubin", "NVIDIA Research"] },
+  amd: { name: "AMD", displayTag: "AMD", aliases: ["AMD", "超威半导体", "Ryzen", "Radeon", "Instinct"], orgNames: ["AMD", "超威半导体"], otherNames: ["Ryzen", "Radeon", "Instinct", "EPYC"] },
+  intel: { name: "英特尔", displayTag: "英特尔", aliases: ["英特尔", "Intel", "酷睿", "Core Ultra", "至强", "Xeon"], orgNames: ["英特尔", "Intel"], otherNames: ["酷睿", "Core Ultra", "至强", "Xeon", "Arc"] },
+  tsmc: { name: "台积电", displayTag: "台积电", aliases: ["台积电", "TSMC", "台湾积体电路制造"], orgNames: ["台积电", "TSMC", "台湾积体电路制造"] },
+  apple: { name: "苹果", displayTag: "苹果", aliases: ["苹果", "Apple", "iPhone", "iPad", "Mac", "Apple Watch", "AirPods", "Vision Pro"], orgNames: ["苹果", "Apple"], otherNames: ["iPhone", "iPad", "Mac", "Apple Watch", "AirPods", "Vision Pro", "App Store"] },
+  huawei: { name: "华为", displayTag: "华为", aliases: ["华为", "Huawei", "鸿蒙", "HarmonyOS", "麒麟", "昇腾", "Ascend"], orgNames: ["华为", "Huawei"], otherNames: ["鸿蒙", "HarmonyOS", "麒麟", "昇腾", "Ascend", "Mate", "Pura"] },
+  xiaomi: { name: "小米", displayTag: "小米", aliases: ["小米", "Xiaomi", "Redmi", "米家", "澎湃OS", "HyperOS"], orgNames: ["小米", "小米集团", "Xiaomi"], otherNames: ["Redmi", "米家", "澎湃OS", "HyperOS", "SU7"] },
+  samsung: { name: "三星", displayTag: "三星", aliases: ["三星", "Samsung", "三星电子", "Galaxy"], orgNames: ["三星", "三星电子", "Samsung"], otherNames: ["Galaxy", "Exynos", "One UI"] },
+  qualcomm: { name: "高通", displayTag: "高通", aliases: ["高通", "Qualcomm", "骁龙", "Snapdragon"], orgNames: ["高通", "Qualcomm"], otherNames: ["骁龙", "Snapdragon"] },
+  mediatek: { name: "联发科", displayTag: "联发科", aliases: ["联发科", "MediaTek", "天玑", "Dimensity"], orgNames: ["联发科", "MediaTek"], otherNames: ["天玑", "Dimensity", "Helio"] },
+  micron: { name: "美光", displayTag: "美光", aliases: ["美光", "Micron"], orgNames: ["美光", "Micron"] },
+  valve: { name: "Valve", displayTag: "Valve", aliases: ["Valve", "Steam", "Counter-Strike", "CS2", "CSGO", "Dota 2"], orgNames: ["Valve", "Valve Corporation"], otherNames: ["Steam", "Counter-Strike", "CS2", "CSGO", "Dota 2"] },
+  perfectworld: { name: "完美世界", displayTag: "完美世界", aliases: ["完美世界", "完美世界电竞", "CSGO国服", "CS2国服", "PWESports"], orgNames: ["完美世界", "完美世界电竞", "PWESports"] },
 };
 
 /**
@@ -174,6 +212,20 @@ export const IDENTITY_LEXICON: ReadonlyArray<{ id: string; name: string; pattern
   { id: "pbc", name: "中国人民银行", patterns: [/央行|中国人民银行|人民银行|\bPBoC\b/i] },
   { id: "nfra", name: "金融监管总局", patterns: [/金融监管总局|国家金融监督管理总局|\bNFRA\b/i] },
   { id: "unionpay", name: "中国银联", patterns: [/中国银联|银联|云闪付|unionpay/i] },
+  { id: "zhihu", name: "知乎", patterns: [/知乎|zhihu/i] },
+  { id: "nvidia", name: "英伟达", patterns: [/英伟达|nvidia|geforce|\brtx\b|blackwell|rubin|cuda/i] },
+  { id: "amd", name: "AMD", patterns: [/\bamd\b|超威半导体|ryzen|radeon|instinct|epyc/i] },
+  { id: "intel", name: "英特尔", patterns: [/英特尔|\bintel\b|酷睿|core ultra|至强|xeon/i] },
+  { id: "tsmc", name: "台积电", patterns: [/台积电|\btsmc\b|台湾积体电路/i] },
+  { id: "apple", name: "苹果", patterns: [/\bapple\b|苹果|iphone|ipad|macbook|\bimac\b|airpods|vision pro|apple watch/i] },
+  { id: "huawei", name: "华为", patterns: [/华为|huawei|鸿蒙|harmonyos|麒麟|昇腾|ascend/i] },
+  { id: "xiaomi", name: "小米", patterns: [/小米|xiaomi|redmi|米家|澎湃os|hyperos/i] },
+  { id: "samsung", name: "三星", patterns: [/三星|samsung|galaxy/i] },
+  { id: "qualcomm", name: "高通", patterns: [/高通|qualcomm|骁龙|snapdragon/i] },
+  { id: "mediatek", name: "联发科", patterns: [/联发科|mediatek|天玑|dimensity/i] },
+  { id: "micron", name: "美光", patterns: [/美光|micron/i] },
+  { id: "valve", name: "Valve", patterns: [/\bvalve\b|steam|counter-strike|\bcs2\b|\bcsgo\b/i] },
+  { id: "perfectworld", name: "完美世界", patterns: [/完美世界|csgo国服|cs2国服|pwesports/i] },
 ];
 
 /** 这些域名上的文章，发布方就是对应的公司（托管平台如 GitHub、arXiv 不算）。 */
@@ -212,6 +264,20 @@ export const PUBLISHER_DOMAINS: ReadonlyArray<{ entityId: string; domains: reado
   { entityId: "qianxin", domains: ["qianxin.com"] },
   { entityId: "360", domains: ["360.cn"] },
   { entityId: "unionpay", domains: ["unionpay.com"] },
+  { entityId: "zhihu", domains: ["zhihu.com"] },
+  { entityId: "nvidia", domains: ["nvidia.com", "blogs.nvidia.com"] },
+  { entityId: "amd", domains: ["amd.com"] },
+  { entityId: "intel", domains: ["intel.com", "newsroom.intel.com"] },
+  { entityId: "tsmc", domains: ["tsmc.com"] },
+  { entityId: "apple", domains: ["apple.com", "apple.com.cn"] },
+  { entityId: "huawei", domains: ["huawei.com", "consumer.huawei.com"] },
+  { entityId: "xiaomi", domains: ["mi.com", "xiaomi.com"] },
+  { entityId: "samsung", domains: ["samsung.com", "news.samsung.com"] },
+  { entityId: "qualcomm", domains: ["qualcomm.com"] },
+  { entityId: "mediatek", domains: ["mediatek.com"] },
+  { entityId: "micron", domains: ["micron.com"] },
+  { entityId: "valve", domains: ["valvesoftware.com", "steampowered.com", "counter-strike.net", "store.steampowered.com"] },
+  { entityId: "perfectworld", domains: ["csgo.com.cn", "wanmei.com", "pwesports.cn"] },
 ];
 
 /** 原文里的这些写法也算提到了对应公司。 */
@@ -243,8 +309,33 @@ export const GROUPING_PACK = {
     { id: "anthropic", pattern: /anthropic|\bclaude\b|\b(?:opus|sonnet|haiku)\s*\d|\bamodei\b/i },
     { id: "deepseek", pattern: /deepseek|深度求索/i },
     { id: "google", pattern: /google|deepmind|\bgemini\b|谷歌|notebooklm|\bveo\s?\d|antigravity/i },
-    { id: "nvidia", pattern: /nvidia|英伟达|黄仁勋|blackwell|rubin|\bcuda\b/i },
-    { id: "xiaomi", pattern: /小米|xiaomi|\bmimo\b/i },
+    { id: "nvidia", pattern: /nvidia|英伟达|黄仁勋|blackwell|rubin|\bcuda\b|geforce|\brtx\b/i },
+    { id: "amd", pattern: /\bamd\b|超威半导体|ryzen|radeon|instinct|\bepyc\b/i },
+    { id: "intel", pattern: /英特尔|\bintel\b|酷睿|core ultra|至强|\bxeon\b/i },
+    { id: "tsmc", pattern: /台积电|\btsmc\b|台湾积体电路/i },
+    { id: "apple", pattern: /\bapple\b|苹果|iphone|ipad|macbook|\bimac\b|airpods|vision pro|apple watch/i },
+    { id: "huawei", pattern: /华为|huawei|鸿蒙|harmonyos|麒麟|昇腾|ascend/i },
+    { id: "xiaomi", pattern: /小米|xiaomi|\bmimo\b|redmi|澎湃os|hyperos/i },
+    { id: "samsung", pattern: /三星|samsung|galaxy|exynos/i },
+    { id: "qualcomm", pattern: /高通|qualcomm|骁龙|snapdragon/i },
+    { id: "mediatek", pattern: /联发科|mediatek|天玑|dimensity/i },
+    { id: "micron", pattern: /美光|micron/i },
+    { id: "zhihu", pattern: /知乎|zhihu/i },
+    { id: "valve", pattern: /\bvalve\b|steam|counter-strike|\bcs2\b|\bcsgo\b/i },
+    { id: "perfectworld", pattern: /完美世界|csgo国服|cs2国服|pwesports/i },
+    { id: "navi", pattern: /natus vincere|\bnavi\b/i },
+    { id: "faze", pattern: /faze clan|\bfaze\b/i },
+    { id: "vitality", pattern: /team vitality/i },
+    { id: "spirit", pattern: /team spirit|\bspirit roster\b/i },
+    { id: "g2", pattern: /\bg2 esports\b|\bg2\s+(?:cs2|csgo|counter-strike)\b/i },
+    { id: "mouz", pattern: /\bmouz\b/i },
+    { id: "liquid", pattern: /team liquid/i },
+    { id: "astralis", pattern: /astralis/i },
+    { id: "furia", pattern: /\bfuria\b/i },
+    { id: "tyloo", pattern: /tyloo|天禄/i },
+    { id: "rare-atom", pattern: /rare atom/i },
+    { id: "lynn-vision", pattern: /lynn vision|\blvg\b/i },
+    { id: "mongolz", pattern: /the mongolz|\bmongolz\b|\bmglz\b/i },
     { id: "cursor", pattern: /\bcursor\b|anysphere/i },
     { id: "openrouter", pattern: /openrouter/i },
     { id: "ai2", pattern: /\bai2\b|allen\s*ai|\ballenai\b|\bolmo\b/i },

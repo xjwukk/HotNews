@@ -6,12 +6,13 @@ type CategoryKey = (typeof CATEGORIES)[number]["key"];
 
 /** 类别：筛选标签、分类 RSS 标题、日报栏目。 */
 export const CATEGORY_EN: Record<CategoryKey, { label: string; feedLabel: string; section: string }> = {
-  industry: { label: "Top News", feedLabel: "Internet Top News", section: "Top news" },
-  regulation: { label: "Regulation & Data", feedLabel: "Internet Regulation & Data Compliance", section: "Regulation & data compliance" },
-  social: { label: "Social & Communities", feedLabel: "Social & Content Communities", section: "Social & content communities" },
-  security: { label: "Cybersecurity", feedLabel: "Cybersecurity", section: "Cybersecurity" },
-  fintech: { label: "Fintech & Payments", feedLabel: "Fintech & Payments", section: "Fintech & payments" },
-  ai: { label: "AI", feedLabel: "AI News", section: "AI news" },
+  ai: { label: "LLMs & AI Apps", feedLabel: "LLMs & AI Apps", section: "LLMs & AI apps" },
+  compute: { label: "Compute & Chips", feedLabel: "Compute & Chips", section: "Compute & chips" },
+  consumer: { label: "Devices & Consumer Electronics", feedLabel: "Devices & Consumer Electronics", section: "Devices & consumer electronics" },
+  social: { label: "Social & Content Communities", feedLabel: "Social & Content Communities", section: "Social & content communities" },
+  industry: { label: "Internet & Platform News", feedLabel: "Internet & Platform News", section: "Internet & platform news" },
+  security: { label: "Security & Data Compliance", feedLabel: "Security & Data Compliance", section: "Security & data compliance" },
+  cs2: { label: "CS News", feedLabel: "CS News", section: "CS news" },
 };
 
 /** 标签（含 TAG_DISPLAY 里给读者看的短词）。 */
@@ -62,6 +63,29 @@ export const TAG_EN: Record<string, string> = {
   具身智能: "Embodied AI",
   "AI 安全": "AI safety",
   开源: "Open source",
+  "算力/芯片": "Compute & chips",
+  算力芯片: "Compute & chips",
+  "数码/硬件": "Devices & hardware",
+  数码硬件: "Devices & hardware",
+  "赛事/赛果": "Matches & results",
+  赛事: "Matches",
+  "转会/阵容": "Transfers & rosters",
+  转会: "Transfers",
+  "AI 编程": "AI coding",
+  算力: "Compute",
+  GPU: "GPU",
+  数据中心: "Data centers",
+  端侧算力: "On-device compute",
+  芯片: "Chips",
+  手机: "Smartphones",
+  "PC 硬件": "PC hardware",
+  可穿戴: "Wearables",
+  影像: "Imaging",
+  音频: "Audio",
+  游戏: "Gaming",
+  电竞: "Esports",
+  CS2: "CS2",
+  Major: "Majors",
 };
 
 /** 主题（topics.json 的 slug）：名字和一句话介绍。 */
@@ -122,13 +146,33 @@ export const TOPIC_EN: Record<string, { name: string; definition: string }> = {
   caict: { name: "CAICT", definition: "Research reports, standards and internet/data industry news from the China Academy of Information and Communications Technology." },
   qianxin: { name: "QiAnXin", definition: "Security products, research reports and company news from QiAnXin." },
   unionpay: { name: "China UnionPay", definition: "UnionPay, Cloud QuickPass and payment clearing business news." },
+  nvidia: { name: "NVIDIA", definition: "GPU, data-center and AI chip news, plus NVIDIA's earnings, products and supply." },
+  amd: { name: "AMD", definition: "GPU, CPU and data-center chip launches, competition and business news." },
+  intel: { name: "Intel", definition: "PC processors, data-center chips, foundry, restructuring and business news." },
+  tsmc: { name: "TSMC", definition: "Advanced nodes, capacity expansion and foundry pricing, plus TSMC's revenue and customer news." },
+  apple: { name: "Apple", definition: "iPhone, iPad, Mac, wearables and Apple's chips, software and product launches." },
+  huawei: { name: "Huawei", definition: "Huawei phones, HarmonyOS, Kirin and Ascend chips, plus its device and cloud business." },
+  xiaomi: { name: "Xiaomi", definition: "Xiaomi phones, EV, IoT and HyperOS products and business news." },
+  samsung: { name: "Samsung", definition: "Samsung phones, memory chips, foundry and display launches and business news." },
+  qualcomm: { name: "Qualcomm", definition: "Snapdragon chips, on-device AI and Qualcomm in phones, cars and PCs." },
+  valve: { name: "Valve", definition: "Official Valve updates and Steam, CS2 and other platform news and rules." },
+  zhihu: { name: "Zhihu", definition: "Zhihu products, content ecosystem, creators and monetization." },
+  mediatek: { name: "MediaTek", definition: "Dimensity chips, phone SoCs and on-device AI products and market news." },
+  micron: { name: "Micron", definition: "HBM, DRAM and NAND memory: capacity, pricing and product news." },
+  perfectworld: { name: "Perfect World", definition: "Perfect World Esports and CS2 China operations, events and announcements." },
+  "ai-coding": { name: "AI Coding", definition: "AI coding tools, assistants, CLIs and automated programming products and practice." },
+  "ai-compute": { name: "Compute & Chips", definition: "AI chips, GPUs, data centers and on-device compute: products, capacity and landscape." },
+  "consumer-tech": { name: "Devices & Consumer Electronics", definition: "Phones, PC hardware, wearables, cameras and audio products and industry news." },
+  "pc-hardware": { name: "PC Hardware", definition: "CPUs, graphics cards, motherboards, prebuilt PCs and peripherals: launches, reviews and prices." },
+  esports: { name: "Esports", definition: "Esports tournaments, results, teams and roster moves." },
+  cs2: { name: "CS News", definition: "Counter-Strike 2 pro events, patches and community highlights." },
 };
 
 /** 主题分组（topics.json 的 groups）。 */
 export const TOPIC_GROUP_EN: Record<string, { name: string; blurb: string }> = {
-  company: { name: "Companies & Platforms", blurb: "Follow the key internet and AI companies: products, strategy and moves" },
-  field: { name: "Industry Areas", blurb: "Go deep by area: e-commerce, local services, communities, security, payments and AI…" },
-  genre: { name: "Content Types", blurb: "Browse by kind: product updates, model releases, regulation, security incidents…" },
+  company: { name: "Companies & Platforms", blurb: "Follow the key AI, chip, consumer-electronics and internet companies: products, strategy and moves" },
+  field: { name: "Industry Areas", blurb: "Go deep by area: AI models and apps, compute and chips, devices, communities, security and CS2…" },
+  genre: { name: "Content Types", blurb: "Browse by kind: product updates, model releases, matches and transfers, regulation, security incidents…" },
 };
 
 /** 日报报头“N 个新模型”。 */
