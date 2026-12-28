@@ -9,5 +9,5 @@ export default defineWebModule({
     section: L("发现", "Discover"),
     items: [{ to: "/github-weekly", label: L("GitHub 周榜", "GitHub Weekly"), icon: IconGithub }],
   },
-  tools: [{ to: "/github-weekly", label: L("GitHub 周榜", "GitHub Weekly"), icon: <IconGithub size={20} /> }],
+  tabs: [{ key: "github-weekly", to: "/github-weekly", label: L("周榜", "Weekly"), icon: IconGithub }],
 });

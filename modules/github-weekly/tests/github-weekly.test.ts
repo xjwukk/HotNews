@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fetchWeekly, parseSearchJson, parseTrendingHtml, weekWindow } from "../backend/weekly.ts";
+import { tidyIntro, withIntros, type IntroDeps } from "../backend/intro.ts";
 
 const TRENDING_HTML = `
 <article class="Box-row">
@@ -45,6 +46,7 @@ test("parseTrendingHtml reads rank, language, stars and weekly stars", () => {
     language: "TypeScript",
     starsTotal: 12345,
     starsWeek: 1204,
+    introZh: null,
   });
   assert.equal(entries[1]?.repo, "beta/ledger");
   assert.equal(entries[1]?.starsWeek, 320);
@@ -59,6 +61,7 @@ test("parseSearchJson maps GitHub search repositories", () => {
     language: "Rust",
     starsTotal: 800,
     starsWeek: null,
+    introZh: null,
   }]);
 });
 
@@ -90,4 +93,41 @@ test("fetchWeekly uses Trending first and falls back to Search API", async () =>
   assert.equal(fallbackSeen.length, 2);
   assert.match(fallbackSeen[1]!.url, /api\.github\.com\/search\/repositories\?q=created%3A2026-12-07\.\.2026-12-13/);
   assert.equal(fallbackSeen[1]!.auth, "Bearer test-token");
+});
+
+const entry = (rank: number, repo: string) => ({ rank, repo, url: `https://github.com/${repo}`, description: null, language: null, starsTotal: null, starsWeek: null, introZh: null });
+
+test("withIntros writes an introduction from each project README", async () => {
+  const seen: Array<{ repo: string; readme: string }> = [];
+  const deps: IntroDeps = {
+    readme: async (repo) => `# ${repo}\nA toolkit.\n`,
+    write: async ({ repo, readme }) => { seen.push({ repo, readme }); return `${repo} 的中文介绍`; },
+  };
+  const entries = await withIntros([entry(1, "acme/rocket"), entry(2, "beta/ledger")], deps);
+  assert.deepEqual(entries.map((e) => e.introZh), ["acme/rocket 的中文介绍", "beta/ledger 的中文介绍"]);
+  assert.deepEqual(seen, [{ repo: "acme/rocket", readme: "# acme/rocket\nA toolkit.\n" }, { repo: "beta/ledger", readme: "# beta/ledger\nA toolkit.\n" }]);
+});
+
+test("withIntros leaves a project without an introduction and goes on with the rest", async () => {
+  const deps: IntroDeps = {
+    readme: async (repo) => (repo === "acme/rocket" ? null : "readme"),
+    write: async ({ repo }) => { if (repo === "beta/ledger") throw new Error("model unavailable"); return "有介绍"; },
+  };
+  const entries = await withIntros([entry(1, "acme/rocket"), entry(2, "beta/ledger"), entry(3, "gamma/notes")], deps);
+  assert.deepEqual(entries.map((e) => e.introZh), [null, null, "有介绍"]);
+});
+
+test("withIntros keeps an introduction a project already has", async () => {
+  const asked: string[] = [];
+  const deps: IntroDeps = { readme: async (repo) => { asked.push(repo); return "readme"; }, write: async () => "新的介绍" };
+  const entries = await withIntros([{ ...entry(1, "acme/rocket"), introZh: "已有介绍" }], deps);
+  assert.deepEqual(entries.map((e) => e.introZh), ["已有介绍"]);
+  assert.deepEqual(asked, []);
+});
+
+test("tidyIntro makes one plain paragraph and gives up on an empty answer", () => {
+  assert.equal(tidyIntro("  第一句。\n\n- 第二句。  "), "第一句。 - 第二句。");
+  assert.equal(tidyIntro("   \n "), null);
+  const long = tidyIntro("字".repeat(400));
+  assert.ok(long && long.length <= 161 && long.endsWith("…"));
 });

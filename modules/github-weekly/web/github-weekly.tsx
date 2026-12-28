@@ -11,7 +11,7 @@ import { Link } from "@aihot/web/lib/link";
 import { formatCount } from "@aihot/web/lib/format";
 import type { Screen } from "@aihot/web/components/shell/screens";
 
-export const handle: Screen = { tab: "me", name: L("GitHub 周榜", "GitHub Weekly") };
+export const handle: Screen = { tab: "github-weekly", name: L("GitHub 周榜", "GitHub Weekly") };
 export { pageHeaders as headers } from "@aihot/web/lib/api.server";
 export const { clientLoader, shouldRevalidate } = pageReuse<typeof loader>();
 
@@ -81,7 +81,7 @@ export default function GitHubWeeklyPage() {
 
   return (
     <>
-      <PhoneBar back={{ to: "/more", label: t("我的", "Me") }} title={t("GitHub 周榜", "GitHub Weekly")} />
+      <PhoneBar title={t("GitHub 周榜", "GitHub Weekly")} />
       <ReadingLayout aside={aside}>
         <header className="pb-5">
           <h1 data-page-title="" className="flex items-center gap-2.5 text-ui-heading-lg font-semibold leading-[1.3] text-ink">
@@ -120,7 +120,8 @@ export default function GitHubWeeklyPage() {
                       <span className="truncate">{e.repo}</span>
                       <IconExternal size={13} className="shrink-0 text-ink-4" />
                     </a>
-                    {e.description ? <p className="mt-1 line-clamp-2 text-ui-label leading-[1.7] text-ink-3">{e.description}</p> : null}
+                    {e.introZh ? <p className="mt-1.5 text-ui-label leading-[1.75] text-ink-2">{e.introZh}</p> : null}
+                    {e.description ? <p className="mt-1 line-clamp-1 text-ui-caption leading-[1.7] text-ink-4">{e.description}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui-caption text-ink-4">
                       {e.language ? <span className="rounded-full bg-bg-sunk px-2 py-0.5 text-ink-3">{e.language}</span> : null}
                       {e.starsTotal !== null ? <span>{t(`Star ${formatCount(e.starsTotal)}`, `${formatCount(e.starsTotal)} stars`)}</span> : null}

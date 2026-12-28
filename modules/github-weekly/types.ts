@@ -7,6 +7,8 @@ export interface GitHubWeeklyEntry {
   language: string | null;
   starsTotal: number | null;
   starsWeek: number | null;
+  /** A Chinese introduction written from the project's README; null when it has none yet. */
+  introZh: string | null;
 }
 
 export interface GitHubWeeklyIssue {

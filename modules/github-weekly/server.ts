@@ -3,12 +3,16 @@ import { defineServerModule } from "@aihot/backend/modules";
 import { collectionEnabled } from "@aihot/backend/config";
 import { siteUrl } from "@aihot/backend/publication/links";
 import { readWeekly, refreshWeekly, weekWindow } from "./backend/weekly.ts";
+import { INTRO_STEP } from "./backend/intro.ts";
 
 export default defineServerModule({
   name: "github-weekly",
   tables: {
     github_weekly_weeks: "core",
     github_weekly_entries: "core",
+  },
+  models: {
+    [INTRO_STEP]: { label: "GitHub 周榜的项目中文介绍（根据 README 写两三句）", env: "GITHUB_WEEKLY_INTRO_MODEL", purposes: ["github_weekly_intro"] },
   },
   schedules: [
     {
@@ -19,7 +23,10 @@ export default defineServerModule({
       hasWork: (result) => Number((result as { count?: number } | null)?.count ?? 0) > 0,
       run: async () => {
         const snapshot = await refreshWeekly();
-        return { weekStart: snapshot.weekStart, weekEnd: snapshot.weekEnd, source: snapshot.source, count: snapshot.entries.length };
+        return {
+          weekStart: snapshot.weekStart, weekEnd: snapshot.weekEnd, source: snapshot.source, count: snapshot.entries.length,
+          intros: snapshot.entries.filter((e) => e.introZh).length,
+        };
       },
     },
   ],
@@ -47,7 +54,7 @@ export default defineServerModule({
     });
   },
   llms: () => ({
-    pages: [`- [GitHub 周榜](${siteUrl("/github-weekly")}): 每周 GitHub 热点项目 Top10，含仓库简介、语言与 Star 数据`],
+    pages: [`- [GitHub 周榜](${siteUrl("/github-weekly")}): 每周 GitHub 热点项目 Top10，含中文介绍、仓库简介、语言与 Star 数据`],
   }),
   sitemap: {
     entries: async () => {

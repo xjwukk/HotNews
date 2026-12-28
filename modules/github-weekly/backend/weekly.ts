@@ -5,6 +5,7 @@ import { credential } from "@aihot/backend/config";
 import { sql } from "@aihot/backend/db";
 import { guardedFetch } from "@aihot/backend/lib/http-fetch";
 import type { GitHubWeeklyEntry, GitHubWeeklyIssue, GitHubWeeklyResponse, GitHubWeeklyWeek } from "../types.ts";
+import { withIntros } from "./intro.ts";
 
 export interface WeeklySnapshot {
   weekStart: string;
@@ -57,6 +58,7 @@ export function parseTrendingHtml(html: string): GitHubWeeklyEntry[] {
       language,
       starsTotal,
       starsWeek: parseCount(weekMatch?.[1]),
+      introZh: null,
     });
   }
   return entries;
@@ -78,6 +80,7 @@ export function parseSearchJson(text: string): GitHubWeeklyEntry[] {
       language: typeof item.language === "string" && item.language.trim() ? item.language.trim() : null,
       starsTotal: typeof item.stargazers_count === "number" ? item.stargazers_count : null,
       starsWeek: null,
+      introZh: null,
     });
   }
   return entries;
@@ -132,14 +135,15 @@ export async function storeWeekly(snapshot: WeeklySnapshot): Promise<void> {
     await tx`DELETE FROM github_weekly_entries WHERE week_start = ${snapshot.weekStart}::date`;
     for (const e of snapshot.entries) {
       await tx`
-        INSERT INTO github_weekly_entries (week_start, rank, repo, html_url, description, language, stars_total, stars_week)
-        VALUES (${snapshot.weekStart}::date, ${e.rank}, ${e.repo}, ${e.url}, ${e.description}, ${e.language}, ${e.starsTotal}, ${e.starsWeek})`;
+        INSERT INTO github_weekly_entries (week_start, rank, repo, html_url, description, language, stars_total, stars_week, intro_zh)
+        VALUES (${snapshot.weekStart}::date, ${e.rank}, ${e.repo}, ${e.url}, ${e.description}, ${e.language}, ${e.starsTotal}, ${e.starsWeek}, ${e.introZh})`;
     }
   });
 }
 
 export async function refreshWeekly(now = new Date()): Promise<WeeklySnapshot> {
-  const snapshot = await fetchWeekly(now);
+  const fetched = await fetchWeekly(now);
+  const snapshot = { ...fetched, entries: await withIntros(fetched.entries) };
   await storeWeekly(snapshot);
   return snapshot;
 }
@@ -161,9 +165,9 @@ export async function readWeekly(week?: string | null): Promise<GitHubWeeklyResp
 
   const rows = await sql<{
     rank: number; repo: string; html_url: string; description: string | null; language: string | null;
-    stars_total: number | null; stars_week: number | null;
+    stars_total: number | null; stars_week: number | null; intro_zh: string | null;
   }[]>`
-    SELECT rank, repo, html_url, description, language, stars_total, stars_week
+    SELECT rank, repo, html_url, description, language, stars_total, stars_week, intro_zh
     FROM github_weekly_entries
     WHERE week_start = ${wanted}::date
     ORDER BY rank`;
@@ -177,6 +181,7 @@ export async function readWeekly(week?: string | null): Promise<GitHubWeeklyResp
       language: r.language,
       starsTotal: r.stars_total,
       starsWeek: r.stars_week,
+      introZh: r.intro_zh,
     })),
   };
   return { issue, weeks };
