@@ -6,7 +6,7 @@
 // page's code: the page waits for its parts while its own code loads (site-modules.ts `loadParts`) and then
 // renders them like any import.
 import type { ComponentType, ReactNode } from "react";
-import type { TopicSummary } from "@aihot/contracts/site";
+import type { SiteItemDetail, TopicSummary } from "@aihot/contracts/site";
 import type { NavItem, Tab } from "./components/shell/nav";
 import type { Text } from "./lib/i18n";
 
@@ -107,6 +107,15 @@ export interface TopicPagePart {
 /** Where the reader's account shows: the 我的 page's first row, the first row of the desktop sidebar's 更多 menu, the 收藏 page's note, the 卡册. */
 export type AccountPlace = "me" | "menu" | "starred" | "album";
 
+/**
+ * A module's part of an article page (routes/item.tsx), drawn after the summary and event links, where
+ * a summary-only page normally puts its notice. It gets that notice so a signed-in part can replace it
+ * with the article's full text; the notice is what every visitor gets.
+ */
+export interface ItemPagePart {
+  AfterSummary?: ComponentType<{ item: SiteItemDetail; summaryOnlyNotice: ReactNode }>;
+}
+
 export interface WebModule {
   /** Its folder under modules/. */
   name: string;
@@ -136,6 +145,7 @@ export interface WebModule {
   };
   agent?: Part<AgentPart>;
   topicPage?: Part<TopicPagePart>;
+  itemPage?: Part<ItemPagePart>;
   /** Paths of the marks it serves that are drawn in white, for a dark tile (components/BrandMark.tsx). */
   darkMarks?: string[];
   /** The starred page (routes/starred.tsx): buttons ahead of 导入文件 that bring stars in from elsewhere, each resolving to the line it reports. */

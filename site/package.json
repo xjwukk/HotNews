@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@aihot/github-weekly": "*",
-    "@aihot/selection-quota": "*"
+    "@aihot/selection-quota": "*",
+    "@aihot/private-reader": "*"
   }
 }

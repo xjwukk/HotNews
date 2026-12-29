@@ -249,6 +249,27 @@ export async function loadItemDetail(id: string, language: "zh" | "original" = "
 }
 
 /**
+ * The full body the public page withholds when the source shows only its summary (body_mode
+ * 'summary'), for a signed-in owner's private reader. It follows the public page's own visibility
+ * and withdrawal rules: an item that is not public has no body here either.
+ */
+export async function loadPrivateItemBody(id: string, language: "zh" | "original" = "zh", now?: Date): Promise<{ html: string; outline: OutlineEntry[]; bodyLanguage: "zh" | "original" } | null> {
+  const detail = await loadRow(id, now ?? new Date(), false);
+  if (!detail) return null;
+  const { row } = detail;
+  if (row.visibility !== "public" || !hasItemPage({ visibility: row.visibility, sourceMode: row.source_mode })) return null;
+  if (row.body_status !== "ok" || !row.body_html) return null;
+  const chinese = isChineseBody(row);
+  const zh = chinese ? { html: row.body_html, kind: "original" as const } : row.tr_html ? { html: row.tr_html, kind: "translation" as const } : null;
+  const cover = filterCover(row.cover, row.stripped_images);
+  const reading = readingBody(language, zh, chinese ? null : row.body_html, chinese ? true : row.tr_complete ?? false,
+    (html) => withOutline(proxyBodyImages(stripBodyImages(withCover(html, cover, row.body_html), row.stripped_images))));
+  const html = reading.bodyLanguage === "zh" ? reading.body?.zh : reading.body?.original;
+  if (!html) return null;
+  return { html, outline: reading.outline, bodyLanguage: reading.bodyLanguage };
+}
+
+/**
  * Same predicate for the export button and the export route: a public page with something to export
  * (a summary, the post where pages show it, or a full-text body).
  */

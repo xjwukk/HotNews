@@ -4,5 +4,6 @@
 import type { ModuleDeclaration } from "@aihot/contracts/modules";
 import githubWeekly from "@aihot/github-weekly/module";
 import selectionQuota from "@aihot/selection-quota/module";
+import privateReader from "@aihot/private-reader/module";
 
-export const MODULES: readonly ModuleDeclaration[] = [githubWeekly, selectionQuota];
+export const MODULES: readonly ModuleDeclaration[] = [githubWeekly, selectionQuota, privateReader];

@@ -10,6 +10,7 @@ import { ITEM_COPY, SITE } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import { linkMentions } from "@aihot/contracts/mentions";
 import { loadItemPage } from "../features/item/page.server";
+import { loadParts } from "../site-modules";
 import { pageReuse } from "../lib/page-reuse";
 import { articleLd, breadcrumbLd, pageMeta, siteUrl, titled } from "../lib/seo";
 import { useHydrated } from "../lib/hydration";
@@ -44,6 +45,7 @@ export const handle: Screen = { home: "featured", toolbar: true };
 export { pageHeaders as headers } from "../lib/api.server";
 
 const PosterSheet = lazy(() => import("../features/item/PosterSheet"));
+const ITEM_PARTS = await loadParts((m) => m.itemPage);
 
 export function loader({ params, request, pattern }: Route.LoaderArgs) {
   return loadItemPage(request, params.id, pattern.endsWith("/original") ? "original" : "default");
@@ -257,6 +259,10 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
   const relative = hydrated && !item.publishedDay ? timeAgo(shownAt, undefined, locale) : null;
   const timeLabel = item.publishedAt ? t("发布时间", "Published") : t("收录时间", "Added");
   const summaryOnly = item.readingMode === "summary-only";
+  const summaryOnlyNotice = summaryOnly ? (
+    <p className="mt-7 rounded-control bg-bg-sunk px-4 py-3 text-ui-label-lg leading-relaxed text-ink-3">{t("本站只提供摘要与原文链接。", "Only a summary and a link to the original are available here.")}</p>
+  ) : null;
+  const summaryParts = ITEM_PARTS.filter(({ part }) => part.AfterSummary);
   const showOutline = item.outline.length >= 3;
   const originalLabel = isX ? t("在 X 查看原推", "View on X") : t("打开原文", "Open original");
 
@@ -496,7 +502,9 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
             </div>
           )}
 
-          {summaryOnly && <p className="mt-7 rounded-control bg-bg-sunk px-4 py-3 text-ui-label-lg leading-relaxed text-ink-3">{t("本站只提供摘要与原文链接。", "Only a summary and a link to the original are available here.")}</p>}
+          {summaryParts.length > 0
+            ? summaryParts.map(({ name, part }) => (part.AfterSummary ? <part.AfterSummary key={name} item={item} summaryOnlyNotice={summaryOnlyNotice} /> : null))
+            : summaryOnlyNotice}
 
           {item.body && bodyHtml && (
             <section className="mt-9 border-t border-line pt-4 xl:mt-10">
