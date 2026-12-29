@@ -332,6 +332,37 @@ export async function overrideFields(id: string, input: { fields: unknown; clear
 }
 
 /**
+ * 自动选稿流程（如每日分类配额）调整一条的 selected：只覆盖同一 actor 之前写入的 override，
+ * 遇到人工或其他流程的 override 就跳过，不改变可见性、分类、得分或其它字段。
+ * 返回发布投影是否发生变化。
+ */
+export async function setAutomaticSelection(id: string, input: { selected: boolean; reason: string; actor: string }): Promise<boolean> {
+  z.object({ selected: z.boolean(), reason: z.string().trim().min(1), actor: z.string().trim().min(1) }).parse(input);
+  return sql.begin(async (tx) => {
+    const [article] = await tx`SELECT id FROM articles WHERE id = ${id} FOR UPDATE`;
+    if (!article) return false;
+    const [override] = await tx<{ fields: Record<string, unknown> | null; updated_by: string | null }[]>`
+      SELECT fields, updated_by FROM editorial_overrides WHERE article_id = ${id}`;
+    if (override && override.updated_by !== input.actor) return false;
+    const beforeFields = override?.fields ?? {};
+    const nextFields = { ...beforeFields, selected: input.selected };
+    await tx`
+      INSERT INTO editorial_overrides (article_id, fields, reason, version, updated_by)
+      VALUES (${id}, ${tx.json(nextFields as never)}, ${input.reason}, 1, ${input.actor})
+      ON CONFLICT (article_id) DO UPDATE SET fields = EXCLUDED.fields, reason = EXCLUDED.reason,
+        version = editorial_overrides.version + 1, updated_by = EXCLUDED.updated_by, updated_at = now()`;
+    const published = await publishArticleTx(tx, id);
+    await syncArticleEventCopyTx(tx, id);
+    if (published?.changed) {
+      await emit("articleChanged", { id, kind: "content", reduced: published.reduced, reason: input.reason }, tx);
+    }
+    await audit(input.actor, "selection.quota", `content:${id}`, input.reason,
+      { selected: beforeFields.selected ?? null }, { selected: input.selected }, { db: tx });
+    return Boolean(published?.changed);
+  });
+}
+
+/**
  * Re-runs a pipeline step for the current revision. Re-evaluation is a new paid model call bound to
  * the request id, so submitting the same request twice neither enqueues nor pays twice.
  */

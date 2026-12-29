@@ -31,3 +31,12 @@ export const SELECTION = {
    */
   browseFloor: 30,
 } as const;
+
+/**
+ * 每天每个分类的精选目标数量（北京时间自然日）。由 modules/selection-quota 按评分从高到低取前 N 条；
+ * 当天够资格的条目不足时按现有条目补足，不因为分数低于分级门槛而落选。
+ * 运行中的目标保存在 settings（key = selection_quota），这里是没有设置时的默认值。
+ */
+export const DAILY_QUOTA: Readonly<Record<string, number>> = {
+  ai: 15, compute: 15, consumer: 15, social: 15, industry: 15, security: 10, cs2: 15,
+};

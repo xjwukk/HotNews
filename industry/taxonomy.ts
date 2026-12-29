@@ -13,12 +13,12 @@
  */
 export const CATEGORIES = [
   { key: "ai", tagColor: "violet", label: "大模型与AI应用", feedLabel: "大模型与AI应用", section: "大模型与AI应用", guide: "大语言模型与多模态模型的发布、版本更新、开源权重与 API 变化；Agent/智能体、AI 编程工具（代码助手、IDE、CLI、代码评审与自动化编程）、AI 应用产品与落地、AI 公司经营与人事、AI 监管与 AI 安全事件。纯学术论文、教程和评测榜单只在直接影响行业格局或引发广泛关注时收录。" },
-  { key: "compute", tagColor: "yellow", label: "算力与芯片", feedLabel: "算力与芯片", section: "算力与芯片", guide: "AI 芯片与 GPU、CPU/SoC 中的算力与端侧 NPU、HBM 与存储、先进制程与封装、服务器与网络设备、数据中心建设与运营、算力租赁与云算力价格、芯片公司的经营与产能动态。消费级整机、外设和手机新品归数码与消费电子。" },
   { key: "consumer", tagColor: "blue", label: "数码与消费电子", feedLabel: "数码与消费电子", section: "数码与消费电子", guide: "手机、平板、PC、可穿戴（手表、耳机、AR/VR）、影像设备（相机、运动相机、无人机）、音频产品（耳机、音箱）、PC 主机硬件（CPU、显卡、主板、整机、外设）的新品发布、评测、价格与供应链动态。纯 AI 模型与数据中心算力动态归对应类别。" },
-  { key: "social", tagColor: "turquoise", label: "社交与内容社区", feedLabel: "社交与内容社区", section: "社交与内容社区", guide: "微信、抖音、小红书、微博、B站、快手、知乎等社交与内容社区平台的产品功能、规则与运营变化，创作者与内容生态，短视频、直播、内容消费和社区治理。平台上的电商交易与支付问题归互联网与平台动态。" },
   { key: "industry", tagColor: "orange", label: "互联网与平台动态", feedLabel: "互联网与平台动态", section: "互联网与平台动态", guide: "互联网平台与公司的一般经营动态：组织人事、业务调整、合作、诉讼、财报、融资并购、IPO、行业格局与平台规则变化等。不属于大模型与AI应用、算力与芯片、数码与消费电子、社交内容、安全与数据合规或 CS2 的互联网动态放这里。" },
+  { key: "compute", tagColor: "yellow", label: "算力与芯片", feedLabel: "算力与芯片", section: "算力与芯片", guide: "AI 芯片与 GPU、CPU/SoC 中的算力与端侧 NPU、HBM 与存储、先进制程与封装、服务器与网络设备、数据中心建设与运营、算力租赁与云算力价格、芯片公司的经营与产能动态。消费级整机、外设和手机新品归数码与消费电子。" },
+  { key: "cs2", tagColor: "carmine", label: "CS2热点资讯", feedLabel: "CS2热点资讯", section: "CS2热点资讯", guide: "《反恐精英2》（Counter-Strike 2 / CS2）职业赛事与赛果、战队与选手转会与个人动态、Major 与各大赛事赛程、Valve 官方版本更新与地图/武器/经济改动、赛事主办与行业动态、HLTV 年度评选与榜单、社区热点和饰品交易大事件。攻略教程、博彩推广与低质盘点不收。" },
+  { key: "social", tagColor: "turquoise", label: "社交与内容社区", feedLabel: "社交与内容社区", section: "社交与内容社区", guide: "微信、抖音、小红书、微博、B站、快手、知乎等社交与内容社区平台的产品功能、规则与运营变化，创作者与内容生态，短视频、直播、游戏直播等泛内容事件，内容消费和社区治理。平台上的电商交易与支付问题归互联网与平台动态。" },
   { key: "security", tagColor: "red", label: "安全与数据合规", feedLabel: "安全与数据合规", section: "安全与数据合规", guide: "安全漏洞与利用、数据泄露、勒索与 DDoS 攻击、APT 与供应链攻击、安全厂商与安全研究、攻防演练、漏洞赏金和安全事件调查；以及网信办、工信部、国家数据局等部门的监管政策、执法处罚、算法备案与治理、数据出境、个人信息保护、反垄断、未成年人保护、网络安全审查等合规事项。" },
-  { key: "cs2", tagColor: "carmine", label: "CS2热点资讯", feedLabel: "CS2热点资讯", section: "CS2热点资讯", guide: "《反恐精英2》（Counter-Strike 2 / CS2）职业赛事与赛果、战队与选手转会、Major 与各大赛事赛程、Valve 官方版本更新与地图/武器/经济改动、赛事主办与行业动态、社区热点和饰品交易大事件。攻略教程、博彩推广与低质盘点不收。" },
 ] as const satisfies ReadonlyArray<{ key: string; tagColor: string; label: string; feedLabel?: string; section: string; guide: string; commentary?: true }>;
 
 /**

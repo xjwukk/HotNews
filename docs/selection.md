@@ -42,6 +42,18 @@ export const SELECTION = {
 
 这组数是 AIHOT 在 AI 领域一直在用的门槛，偏严：宁可少选几条，也不让噪声进精选。换了行业、改了评分标准，一定要按下面的办法重新校准。
 
+## 每日分类配额（本站）
+
+`industry/selection.ts` 的 `DAILY_QUOTA` 给出每个分类每天的目标精选条数（默认安全 10 条，其余分类 15 条）。`modules/selection-quota` 每 2 小时（北京时间偶数点）重排当天已公开的条目（0 点收尾前一天）：同一事实只算一张卡片，按评分从高到低保留前 N 个事实；当天够资格的条目不足时按现有已评分条目补足，不因为分数低于分级门槛而落选；超出目标的较低分条目降回“全部动态”。人工在后台改过的条目不会被覆盖。
+
+运行中的目标保存在 `settings` 表的 `selection_quota`（`enabled` 与 `categories`），改完下一次定时任务生效：
+
+```bash
+node --env-file=.env modules/selection-quota/scripts/quota.ts                                  # 查看
+node --env-file=.env modules/selection-quota/scripts/quota.ts --set security=10 --set consumer=15
+node --env-file=.env modules/selection-quota/scripts/quota.ts --disable                         # 暂停配额重排
+```
+
 ## 校准
 
 ### 1. 准备样本集

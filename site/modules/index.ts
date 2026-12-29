@@ -3,5 +3,6 @@
 // pages' parts. Each list keeps the order its entries appear in on the site.
 import type { ModuleDeclaration } from "@aihot/contracts/modules";
 import githubWeekly from "@aihot/github-weekly/module";
+import selectionQuota from "@aihot/selection-quota/module";
 
-export const MODULES: readonly ModuleDeclaration[] = [githubWeekly];
+export const MODULES: readonly ModuleDeclaration[] = [githubWeekly, selectionQuota];
