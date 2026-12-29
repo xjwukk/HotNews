@@ -1,23 +1,18 @@
 import { type ReactNode } from "react";
-import { useRouteLoaderData } from "react-router";
 import { POLICY, SITE } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import type { Route } from "./+types/more";
-import type { loader as rootLoader } from "../root";
-import { useChangelogDot } from "../components/shell/Sidebar";
 import { PhoneBar } from "../components/shell/PhoneBar";
 import { topicsInNav } from "../components/shell/nav";
 import type { Screen } from "../components/shell/screens";
 import { edgeTtl } from "../lib/api.server";
-import { useHydrated } from "../lib/hydration";
 import { webModules } from "../site-modules";
 import { pageMeta } from "../lib/seo";
-import { useStarred } from "../lib/local-state";
 import { FontSelect } from "../components/shell/FontSelect";
 import { ThemeSwitch } from "../components/shell/ThemeSwitch";
 import { LanguageSwitch } from "../components/shell/LanguageSwitch";
 import { Filings } from "../components/shell/Filings";
-import { IconBookmark, IconChevronRight, IconGlobe, IconGrid, IconHeart, IconMessage, IconMoon, IconPlug, IconSparkles } from "../components/icons";
+import { IconChevronRight, IconGlobe, IconGrid, IconHeart, IconMoon } from "../components/icons";
 import { Link } from "../lib/link";
 import { feedPath, hasEnglish, L, localeOf, translator, useLocale, useT, type Locale, type Text } from "../lib/i18n";
 
@@ -42,14 +37,10 @@ type Row = { to: string; label: Text; icon: ReactNode; detail?: ReactNode; nofol
 /** Whether a row shows on a page in this language: an English page leaves out rows to pages without an English edition. */
 const shown = (row: Row, locale: Locale) => locale === "zh" || hasEnglish(row.to.split(/[?#]/)[0]!);
 
-/** The ways in that the agent page offers, the modules' first; its row names the first three. */
-const agentWays = () => [...webModules().flatMap((m) => m.agentWays ?? []), "MCP", "RSS", "API"];
-
 /** The modules' tools first, then the engine's. */
 const tools = (): Row[] => [
   ...webModules().flatMap((m) => m.tools ?? []),
   ...(topicsInNav ? [{ to: "/topics", label: L("主题", "Topics"), icon: <IconGrid size={20} /> }] : []),
-  { to: "/agent", label: L("Agent 接入", "For Agents"), icon: <IconPlug size={20} />, detail: agentWays().slice(0, 3).join(" · ") },
 ];
 
 function Group({ title, children }: { title?: string; children: ReactNode }) {
@@ -83,11 +74,6 @@ function RowLink({ row, dot = false }: { row: Row; dot?: boolean }) {
 export default function MorePage() {
   const t = useT();
   const locale = useLocale();
-  const root = useRouteLoaderData<typeof rootLoader>("root");
-  const changelogDot = useChangelogDot(root?.changelogVersion ?? null);
-  const starred = useStarred();
-  // The count is this browser's: shown once the page runs here, never in the shared server copy.
-  const here = useHydrated();
   const Account = webModules().find((m) => m.account)?.account;
   return (
     <div className="mx-auto max-w-[var(--page-max-reading)] pb-8">
@@ -96,7 +82,6 @@ export default function MorePage() {
       <div className="wide:grid wide:grid-cols-2 wide:items-start wide:gap-x-4 2xl:grid-cols-3">
         <Group>
           {Account && <Account place="me" />}
-          <RowLink row={{ to: "/starred", label: L("收藏", "Saved"), icon: <IconBookmark size={20} />, detail: here && starred.length > 0 ? <span className="num">{starred.length}</span> : undefined, nofollow: true }} />
           <li className="flex min-h-[56px] items-center gap-3 px-4 text-ui-body-lg font-medium text-ink">
             <span className="text-ink-3">
               <IconMoon size={20} />
@@ -126,8 +111,6 @@ export default function MorePage() {
         </Group>
         <Group title={t("关于", "About")}>
           <RowLink row={{ to: "/about", label: L(`关于 ${SITE.name}`, `About ${SITE.name}`), icon: <IconHeart size={20} /> }} />
-          <RowLink row={{ to: "/changelog", label: L("更新日志", "Changelog"), icon: <IconSparkles size={20} /> }} dot={changelogDot} />
-          <RowLink row={{ to: "/feedback", label: L("反馈", "Feedback"), icon: <IconMessage size={20} />, nofollow: true }} />
         </Group>
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-ui-caption leading-[2] text-ink-4">

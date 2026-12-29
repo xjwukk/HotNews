@@ -2,11 +2,11 @@ import { TopicLinks } from "../components/ui/TopicLinks";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Await, useLoaderData, type ClientLoaderFunctionArgs } from "react-router";
 import type { Route } from "./+types/item";
-import { REPORT_NAMES, reportDateLabel } from "@aihot/contracts/reports";
+import { reportDateLabel } from "@aihot/contracts/reports";
 import type { FeedItemSummary, SiteItemDetail, StoryFollowupsResponse } from "@aihot/contracts/site";
 import { categoryLabel, displayTagIn, topicName } from "@aihot/contracts/taxonomy";
 import { monthDayEn } from "@aihot/contracts/time";
-import { ITEM_COPY, SITE, withSubject } from "@aihot/site";
+import { ITEM_COPY, SITE } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import { linkMentions } from "@aihot/contracts/mentions";
 import { loadItemPage } from "../features/item/page.server";
@@ -21,7 +21,6 @@ import { ScoreLabel, shownScore } from "../components/ui/Score";
 import { PillTabs } from "../components/ui/Tabs";
 import { ArticleLayout, RailSection, useContainedScroll } from "../components/ui/Page";
 import { Menu, MenuItem } from "../components/ui/Menu";
-import { StarButton } from "../features/feed/parts";
 import { GroupButton, GroupSources } from "../features/feed/ReadingGroup";
 import { StoryFollowups } from "../features/item/StoryFollowups";
 import { MediaGallery } from "../features/item/MediaGallery";
@@ -161,7 +160,7 @@ function bylineOf(author: string | null, source: string): string | null {
 function dailyName(daily: NonNullable<SiteItemDetail["daily"]>, locale: Locale): string {
   const t = translator(locale);
   return t(
-    `${reportDateLabel("daily", daily.key)} ${withSubject(REPORT_NAMES.daily)}${daily.lead ? " · 头条" : ""}`,
+    `${reportDateLabel("daily", daily.key)} 日报${daily.lead ? " · 头条" : ""}`,
     `${SITE.subject} Daily, ${monthDayEn(daily.key)}${daily.lead ? " · Lead story" : ""}`,
   );
 }
@@ -334,7 +333,6 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
   const actions = (
     <div className="flex items-center gap-1">
       {originalLink("flex-1 touch:h-11")}
-      <StarButton item={item} className="size-8 touch:size-11" />
       {moreMenu}
     </div>
   );
@@ -442,7 +440,6 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
               </button>
             )}
             {originalLink("touch:h-11")}
-            <StarButton item={item} className="size-8 touch:size-11" />
             {moreMenu}
           </div>
         </div>
@@ -570,7 +567,6 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
       </ArticleLayout>
 
       <ReaderToolbar
-        item={item}
         originalUrl={item.links.original}
         originalLabel={isX ? t("原推", "View on X") : t("原文", "Original")}
         onOutline={showOutline ? () => setOutlineOpen(true) : undefined}

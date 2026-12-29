@@ -1,14 +1,10 @@
-// Phones: the article's own bottom toolbar in place of the tab bar — 收藏,
-// 目录 for long reads (components/ui/OutlineSheet), 分享 and 原文 — sliding away while reading down and
+// Phones: the article's own bottom toolbar in place of the tab bar — 目录 for long reads
+// (components/ui/OutlineSheet), 分享 and 原文 — sliding away while reading down and
 // back on the way up or at the end; and the sheet of the article's further actions.
 import { useEffect, useState, type ReactNode } from "react";
 import { Sheet } from "../../components/ui/Sheet";
-import { IconBookmark, IconExternal, IconList, IconShare } from "../../components/icons";
-import { useStar } from "../feed/parts";
-import type { FeedItemSummary } from "@aihot/contracts/site";
+import { IconExternal, IconList, IconShare } from "../../components/icons";
 import { useT } from "../../lib/i18n";
-
-type Starrable = Pick<FeedItemSummary, "id" | "title" | "summary" | "source" | "publishedAt" | "score" | "selected">;
 
 /** WeChat's in-app browser cannot save downloads: there the article's Markdown is copied and the poster long-pressed instead. */
 export function inWeChat(): boolean {
@@ -61,8 +57,7 @@ function Tool({ icon, label, onClick, href, pressed }: { icon: ReactNode; label:
   );
 }
 
-export function ReaderToolbar({ item, originalUrl, originalLabel, onOutline, onShare }: {
-  item: Starrable;
+export function ReaderToolbar({ originalUrl, originalLabel, onOutline, onShare }: {
   /** Missing while the article is still loading. */
   originalUrl?: string;
   originalLabel: string;
@@ -72,23 +67,12 @@ export function ReaderToolbar({ item, originalUrl, originalLabel, onOutline, onS
 }) {
   const t = useT();
   const hidden = useReadingDown();
-  const star = useStar(item);
   return (
     <nav
       aria-label={t("阅读工具", "Reading tools")}
       className={`fixed inset-x-0 bottom-0 z-40 bg-surface/90 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-1px_0_var(--line)] backdrop-blur-xl backdrop-saturate-150 transition-transform duration-(--dur-move) lg:hidden ${hidden ? "translate-y-full" : ""}`}
     >
-      <div className={`mx-auto grid h-[50px] max-w-[640px] ${onOutline ? "grid-cols-4" : "grid-cols-3"}`}>
-        <Tool
-          pressed={star.on}
-          onClick={star.toggle}
-          label={star.on ? t("已收藏", "Saved") : t("收藏", "Save")}
-          icon={
-            <span key={star.pulse} className={`flex ${star.pulse ? "anim-bump" : ""}`}>
-              <IconBookmark size={22} filled={star.on} />
-            </span>
-          }
-        />
+      <div className={`mx-auto grid h-[50px] max-w-[640px] ${onOutline ? "grid-cols-3" : "grid-cols-2"}`}>
         {onOutline && <Tool onClick={onOutline} label={t("目录", "Contents")} icon={<IconList size={22} />} />}
         <Tool onClick={onShare} label={t("分享", "Share")} icon={<IconShare size={22} />} />
         {originalUrl ? <Tool href={originalUrl} label={originalLabel} icon={<IconExternal size={22} />} /> : <Tool label={originalLabel} icon={<IconExternal size={22} />} />}

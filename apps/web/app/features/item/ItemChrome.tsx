@@ -145,7 +145,6 @@ export function ItemPreview({ preview }: { preview: FeedItemSummary }) {
         </div>
       </article>
       <ReaderToolbar
-        item={preview}
         originalLabel={isX ? t("原推", "View on X") : t("原文", "Original")}
         onShare={() => void shareOrCopy(preview, locale, setToast)}
       />

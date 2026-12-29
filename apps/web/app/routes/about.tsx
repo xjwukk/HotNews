@@ -2,7 +2,7 @@ import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from
 import { IntentLink } from "../components/ui/IntentLink";
 import { useLoaderData } from "react-router";
 import type { SiteContact, SiteStats } from "@aihot/contracts/site";
-import { ABOUT, POLICY, REPORTS, SEO_TITLES, SITE, subjectAfter } from "@aihot/site";
+import { ABOUT, POLICY, REPORTS, SEO_TITLES, SITE } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import type { Route } from "./+types/about";
 import { apiGet, cachedPage, pagePathname } from "../lib/api.server";
@@ -185,28 +185,6 @@ function Maker({ maker, contact }: { maker: NonNullable<typeof ABOUT.maker>; con
           {t(maker.greeting, EN?.maker?.greeting ?? maker.greeting).map((line) => (
             <p key={line}>{line}</p>
           ))}
-          <p className="text-ink-3">
-            {t(
-              <>
-                它一直在改，改了什么都写在
-                <Link viewTransition to="/changelog" className="text-accent hover:underline">
-                  更新日志
-                </Link>
-                里；有想法、遇到问题，去
-                <Link viewTransition to="/feedback" className="text-accent hover:underline">
-                  反馈页
-                </Link>
-                告诉我。
-              </>,
-              <>
-                You can follow what’s changed in the <Link viewTransition to="/changelog" className="text-accent hover:underline">changelog</Link>. Have an idea or hit a problem? Tell me on the{" "}
-                <Link viewTransition to="/feedback" className="text-accent hover:underline">
-                  feedback page
-                </Link>
-                .
-              </>,
-            )}
-          </p>
         </div>
       </div>
       {codes.length > 0 && (
@@ -297,7 +275,7 @@ export default function AboutPage() {
           <Latest item={latest[at]} className="absolute left-[75%] top-[calc(42%+42px)] hidden w-[25%] px-6 lg:block" />
         </SignalRiver>
         <p className="sr-only">{t(
-          `示意图：每条线是一个信源；线汇成一束束，代表同一件事的多篇报道；经过精选的闸门，只有少数几束通过，${subjectAfter("汇入每天的", "日报")}。`,
+          `示意图：每条线是一个信源；线汇成一束束，代表同一件事的多篇报道；经过精选的闸门，只有少数几束通过，汇入每天的日报。`,
           `Diagram: each line is a source. Lines gather into bundles, each grouping the reports on one story. At the top-picks gate, only a few bundles get through and flow into each day's ${SITE.subject} Daily.`,
         )}</p>
         <Latest item={latest[at]} className="mt-2 border-t border-line pt-4 lg:hidden" />
@@ -329,11 +307,7 @@ export default function AboutPage() {
       <p className="mt-16 well rounded-card px-5 py-4 text-ui-label leading-[1.85] text-ink-3">
         {t(
           <>
-            {ABOUT.copyright[0]}
-            <Link viewTransition to="/feedback" className="text-accent hover:underline">
-              反馈页
-            </Link>
-            {ABOUT.copyright[1]}
+            {ABOUT.copyright[0]}反馈页{ABOUT.copyright[1]}
           </>,
           // The copyright and takedown statement stands in Chinese only; English points to it on the Chinese about page.
           EN && <>{EN.copyright[0]}<a href="/about" className="text-accent hover:underline">{EN.copyright[1]}</a>{EN.copyright[2]}</>,
