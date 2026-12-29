@@ -24,7 +24,7 @@ import * as cheerio from "cheerio";
 import { reportDateLabel, type ReportCitation, type ReportDetail, type ReportKind } from "@aihot/contracts/reports";
 import type { FeedItemSummary, SiteItemDetail, StoryDetail, TopicPage } from "@aihot/contracts/site";
 import { ENGLISH } from "@aihot/contracts/english";
-import { SEO_TITLES, SITE, withSubject } from "@aihot/site";
+import { reportSubject, SEO_TITLES, SITE, withSubject } from "@aihot/site";
 import { articleLd, readFilters, reportLd } from "../apps/web/app/lib/seo.ts";
 import { dateLine } from "../apps/web/app/features/report/format.ts";
 import { startWebServer, type WebServer } from "../apps/web/tests/web-server.ts";
@@ -179,7 +179,7 @@ for (const [kind, label, date] of [["daily", "日报", "10月4日"], ["weekly", 
   test(`${kind} issue metadata describes its visible lead and the permanent entry names the latest issue's date`, async () => {
     const r = report(kind);
     const $ = await page(`/${kind}/${r.key}`);
-    const title = `${withSubject(label)}｜${date}：${r.lead!.title}`;
+    const title = `${reportSubject(label)}｜${date}：${r.lead!.title}`;
     // A daily is described by its own headlines; its lead's paragraph is that article's own description.
     const description = kind === "daily" ? `${date} ${withSubject("新闻")}：${r.lead!.title}；${item.title}。` : `${date} ${withSubject("资讯")}：${r.lead!.leadParagraph}`;
     assert.equal($("meta[name=description]").attr("content"), description);
@@ -201,7 +201,7 @@ for (const [kind, label, date] of [["daily", "日报", "10月4日"], ["weekly", 
 
 test("a daily without a lead is not headed by a report its highlights were only filled with", async () => {
   const $ = await page(`/daily/${leadless().key}`);
-  const title = `${withSubject("日报")}｜10月5日`;
+  const title = `日报｜10月5日`;
   assert.equal($("title").text(), `${title} · ${SITE.name}`);
   assert.equal(structured($).find((entry) => entry["@type"] === "NewsArticle")!.headline, title);
 });

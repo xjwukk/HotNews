@@ -51,7 +51,7 @@ const FEEDS = {
   },
   "all": {
     path: "/feed/all.xml", homePath: "/all", pollHintMinutes: 30,
-    title: L(`${SITE.name} — ${subjectAfter("全部", "动态")}`, `${SITE.name} — All ${SITE.subject} News`),
+    title: L(`${SITE.name} — 全部动态`, `${SITE.name} — All ${SITE.subject} News`),
     description: L(
       `${subjectAfter("最近 7 天发布的", "动态")}，按发布时间倒序，已过滤重复和低价值内容。`,
       `${SITE.subject} news from the last 7 days in English, newest first, with duplicates and low-value items filtered out.`,

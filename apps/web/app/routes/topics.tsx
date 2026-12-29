@@ -140,7 +140,7 @@ export default function TopicsPage() {
     <div className="pb-10">
       <PhoneBar back={BACK} title={t("主题", "Topics")} />
       <header className="pb-2 pt-3 lg:pt-1">
-        <h1 data-page-title="" className="text-ui-heading-lg font-semibold leading-[1.3] text-ink">{t(subjectAfter("按主题看"), `Browse ${SITE.subject} by Topic`)}</h1>
+        <h1 data-page-title="" className="text-ui-heading-lg font-semibold leading-[1.3] text-ink">{t(subjectAfter("按主题浏览"), `Browse ${SITE.subject} by Topic`)}</h1>
         <p className="mt-1.5 text-ui-label leading-relaxed text-ink-3">
           {t(
             <>

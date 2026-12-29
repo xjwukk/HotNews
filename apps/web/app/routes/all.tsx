@@ -26,7 +26,7 @@ export const handle: Screen = { tab: "featured", name: L("全部", "All") };
 export { pageHeaders as headers } from "../lib/api.server";
 export const { clientLoader, shouldRevalidate } = pageReuse<typeof loader>();
 
-const ALL_TITLE = L(subjectAfter("全部", "动态"), `All ${SITE.subject} News`);
+const ALL_TITLE = L("全部动态", `All ${SITE.subject} News`);
 
 export async function loader({ request }: Route.LoaderArgs) {
   const upstream = new Headers();

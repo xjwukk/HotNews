@@ -1,7 +1,7 @@
 import { useLoaderData } from "react-router";
 import type { Route } from "./+types/report-latest";
 import { REPORT_NAMES, REPORT_NAMES_EN, reportDateLabel, reportDateLabelEn, type ReportLatestPage } from "@aihot/contracts/reports";
-import { REPORTS, SEO_TITLES, SITE, subjectAfter, withSubject } from "@aihot/site";
+import { REPORTS, reportSubject, SEO_TITLES, SITE, subjectAfter, withSubject } from "@aihot/site";
 import { ENGLISH, WAITING_ENGLISH_SECONDS } from "@aihot/contracts/english";
 import { cachedPage, loadOr404, pagePathname } from "../lib/api.server";
 import { pageReuse } from "../lib/page-reuse";
@@ -31,7 +31,7 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   const locale = localeOf(location.pathname);
   const t = translator(locale);
   const kind = loaderData?.kind ?? kindFromPath(location.pathname);
-  const name = t(withSubject(REPORT_NAMES[kind]), withSubject(REPORT_NAMES_EN[kind]));
+  const name = t(reportSubject(REPORT_NAMES[kind]), withSubject(REPORT_NAMES_EN[kind]));
   if (!loaderData) return [{ title: titled(name) }];
   const report = loaderData.report;
   // What this issue says, so a search result shows today's date and news rather than what the page is.
@@ -64,7 +64,7 @@ export default function ReportLatestPage() {
     // Another kind is another paper: a fresh layout, so an opened month, the titles it fetched and the outline
     // sheet do not follow the reader across — the daily and weekly archives group their issues by the same YYYY-MM.
     <ReportLayout key={kind} kind={kind} groups={archiveGroups(kind, index, locale)} current={report?.key ?? null} today={today} outline={report ? reportOutline(report, locale) : []}>
-      {report ? <ReportPaper report={report} index={index} /> : <EmptyState title={t(subjectAfter("还没有发布", REPORT_NAMES[kind]), `No ${withSubject(REPORT_NAMES_EN[kind])} issues yet`)}>{t("第一期发布后会出现在这里。", "The first issue will appear here once it's out.")}</EmptyState>}
+      {report ? <ReportPaper report={report} index={index} /> : <EmptyState title={t(kind === "daily" ? "还没有发布日报" : subjectAfter("还没有发布", REPORT_NAMES[kind]), `No ${withSubject(REPORT_NAMES_EN[kind])} issues yet`)}>{t("第一期发布后会出现在这里。", "The first issue will appear here once it's out.")}</EmptyState>}
     </ReportLayout>
   );
 }

@@ -2,7 +2,7 @@ import { data, useLoaderData } from "react-router";
 import type { Route } from "./+types/report-detail";
 import { isReportKey, REPORT_NAMES, REPORT_NAMES_EN, reportDateLabel, reportDateLabelEn, type ReportDetail, type ReportNavigationResponse } from "@aihot/contracts/reports";
 import { WAITING_ENGLISH_SECONDS } from "@aihot/contracts/english";
-import { SITE, subjectAfter, withSubject } from "@aihot/site";
+import { reportSubject, SITE, subjectAfter, withSubject } from "@aihot/site";
 import { cachedPage, loadOr404, pagePathname } from "../lib/api.server";
 import { pageReuse } from "../lib/page-reuse";
 import { breadcrumbLd, pageMeta, reportDescription, reportLd, reportTitle, titled, titleCacheSeconds } from "../lib/seo";
@@ -41,7 +41,8 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   const t = translator(locale);
   if (!loaderData) return [{ title: titled(t("报告不存在", "Report not found")) }, { name: "robots", content: "noindex" }];
   const r = loaderData.report;
-  const description = reportDescription(r, locale) ?? t(`${SITE.name} ${r.key} ${subjectAfter("的", REPORT_NAMES[r.kind])}。`, `${SITE.name}'s ${withSubject(REPORT_NAMES_EN[r.kind])} for ${reportDateLabelEn(r.kind, r.key)}.`);
+  const name = t(reportSubject(REPORT_NAMES[r.kind]), withSubject(REPORT_NAMES_EN[r.kind]));
+  const description = reportDescription(r, locale) ?? t(`${SITE.name} ${r.key} ${r.kind === "daily" ? "日报" : subjectAfter("的", REPORT_NAMES[r.kind])}。`, `${SITE.name}'s ${withSubject(REPORT_NAMES_EN[r.kind])} for ${reportDateLabelEn(r.kind, r.key)}.`);
   const path = `/${r.kind}/${r.key}`;
   return [...pageMeta({
     locale,
@@ -58,7 +59,7 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
       reportLd(r, path, description, locale),
       breadcrumbLd([
         { name: SITE.name, path: "/" },
-        { name: t(withSubject(REPORT_NAMES[r.kind]), withSubject(REPORT_NAMES_EN[r.kind])), path: KIND_PATH[r.kind] },
+        { name, path: KIND_PATH[r.kind] },
         { name: t(reportDateLabel(r.kind, r.key), reportDateLabelEn(r.kind, r.key)), path },
       ], locale),
     ],

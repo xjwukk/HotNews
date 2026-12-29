@@ -316,7 +316,7 @@ export default function HotPage() {
           <h1 data-page-title="" className="text-ui-title-5 font-bold leading-[1.25] tracking-[-0.01em] text-ink lg:mt-1.5 lg:text-ui-title-2 lg:leading-[1.3]">{t(withSubject("热点榜"), `Trending in ${SITE.subject}`)}</h1>
           <p className="mt-1 text-ui-caption-lg leading-relaxed text-ink-4 lg:mt-1.5 lg:text-ui-label-lg lg:text-ink-3">
             {t(
-              <>过去 {hot.windowHours}{` 小时，${withSubject("圈")}讨论最多的 `}{hot.entries.length || 10} 件事</>,
+              <>过去 {hot.windowHours}{` 小时，讨论最多的 `}{hot.entries.length || 10} 件事</>,
               <>The {hot.entries.length || 10} most-discussed {SITE.subject} {(hot.entries.length || 10) === 1 ? "story" : "stories"} of the last {hot.windowHours} hours</>,
             )}
             {hot.computedAt && (

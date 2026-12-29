@@ -15,7 +15,7 @@ import { findTopic, TOPIC_GROUPS, TOPICS } from "@aihot/backend/publication/topi
 import { HEAT_WINDOW_HOURS, loadStoryShare, resolveStory } from "@aihot/backend/publication/stories";
 import { findOgFile, ogCacheRelPath, ogEtag, renderOg, type OgCard } from "@aihot/backend/media/og";
 import { posterEtag, renderPoster } from "@aihot/backend/media/poster";
-import { CARDS, REPORTS, SITE, subjectAfter, withSubject } from "@aihot/site";
+import { CARDS, REPORTS, reportSubject, SITE, subjectAfter, withSubject } from "@aihot/site";
 import { etagMatches } from "../http/respond.ts";
 import { canAccelRedirect } from "./media.ts";
 
@@ -211,7 +211,7 @@ function registerIn(app: FastifyInstance, lang: Locale) {
       }, 3600, cacheControl);
     }
     return send(req, reply, {
-      kicker: `${withSubject(REPORT_NAMES[r.kind])} · ${reportDateLabel(r.kind, r.key)}`,
+      kicker: `${reportSubject(REPORT_NAMES[r.kind])} · ${reportDateLabel(r.kind, r.key)}`,
       title: r.lead?.title ?? r.title,
       subtitle: r.lead?.leadParagraph ?? r.overview,
       meta: count > 0 ? `${count} ${REPORTS.shareUnit} · 约 ${r.readingMinutes} 分钟读完` : null,

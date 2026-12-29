@@ -268,9 +268,9 @@ export function dateLine(kind: ReportKind, key: string, locale: Locale = "zh"): 
 /** What each kind is, under its nameplate. */
 const MOTTO_EN = ENGLISH?.reports.motto ?? REPORTS.motto;
 export const MOTTO: Record<ReportKind, Phrase> = {
-  daily: L(`${REPORTS.motto} · 每日要闻`, `${MOTTO_EN} · Daily briefing`),
-  weekly: L(`${REPORTS.motto} · 每周综述`, `${MOTTO_EN} · Weekly roundup`),
-  monthly: L(`${REPORTS.motto} · 每月盘点`, `${MOTTO_EN} · Monthly review`),
+  daily: L(`${REPORTS.motto ? `${REPORTS.motto} · ` : ""}每日要闻`, `${MOTTO_EN ? `${MOTTO_EN} · ` : ""}Daily briefing`),
+  weekly: L(`${REPORTS.motto ? `${REPORTS.motto} · ` : ""}每周综述`, `${MOTTO_EN ? `${MOTTO_EN} · ` : ""}Weekly roundup`),
+  monthly: L(`${REPORTS.motto ? `${REPORTS.motto} · ` : ""}每月盘点`, `${MOTTO_EN ? `${MOTTO_EN} · ` : ""}Monthly review`),
 };
 
 export interface PeriodCell {

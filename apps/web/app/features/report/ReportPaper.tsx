@@ -8,7 +8,7 @@
 import { IntentLink } from "../../components/ui/IntentLink";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { REPORT_NAMES, reportDateLabel, reportDateLabelEn, type ReportCitation, type ReportDetail, type ReportNavigationEntry } from "@aihot/contracts/reports";
-import { REPORTS, SEO_TITLES, SITE, subjectAfter, withSubject } from "@aihot/site";
+import { REPORTS, reportSubject, SEO_TITLES, SITE, subjectAfter } from "@aihot/site";
 import { ENGLISH } from "@aihot/contracts/english";
 import { linkMentions, type MentionRun } from "@aihot/contracts/mentions";
 import { sectionLabelIn } from "@aihot/contracts/taxonomy";
@@ -451,7 +451,7 @@ const COLUMNS = "@[760px]:columns-2 @[760px]:gap-x-12 @[760px]:[column-rule:1px_
 function Neighbours({ report, index }: { report: ReportDetail; index: ReportNavigationEntry[] }) {
   const locale = useLocale();
   const t = useT();
-  const titleOf = (key: string) => index.find((e) => e.key === key)?.title ?? `${withSubject(kindName(report.kind, locale))} · ${key}`;
+  const titleOf = (key: string) => index.find((e) => e.key === key)?.title ?? `${reportSubject(kindName(report.kind, locale))} · ${key}`;
   const cell = "group flex min-w-0 flex-col py-6";
   const title = "mt-2.5 line-clamp-2 text-ui-body-lg font-bold leading-[1.5] text-ink transition-colors group-hover:text-accent @[880px]:text-ui-heading-sm";
   return (

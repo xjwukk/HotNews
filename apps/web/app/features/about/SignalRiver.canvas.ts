@@ -1,4 +1,4 @@
-import { SITE, withSubject } from "@aihot/site";
+import { SITE } from "@aihot/site";
 import { EDITION } from "../report/format";
 import { easeInOut, readPalette, rgba, smooth, trackPointer, type Palette } from "../../lib/canvas";
 import { watchAppearance } from "../../lib/local-state";
@@ -412,7 +412,7 @@ export function mountSignalRiver(opts: {
     const p = L.paper;
     if (x >= p.x - 8 && x <= p.x + p.w + 8 && y >= p.y - 8 && y <= p.y + p.h + 8) {
       hover = { s: null, bundle: null, paper: true };
-      place(x, y, t(withSubject("日报"), `${SITE.subject} Daily`), t(EDITION.daily));
+      place(x, y, t("日报", `${SITE.subject} Daily`), t(EDITION.daily));
       redraw();
       return;
     }

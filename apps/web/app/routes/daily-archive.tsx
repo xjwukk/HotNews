@@ -31,7 +31,7 @@ export function meta({ loaderData, location }: { loaderData?: { index: ReportInd
   const entries = (loaderData?.index ?? []).map((e: ReportIndexEntry) => ({ path: `/daily/${e.key}`, name: e.title ? `${e.key} · ${e.title}` : t(`${SITE.name} 日报 · ${e.key}`, `${SITE.name} ${daily} · ${e.key}`) }));
   return pageMeta({
     locale,
-    title: t(`${withSubject("日报")} · 历史存档`, `${withSubject(daily)} · Archive`),
+    title: t(`日报 · 历史存档`, `${withSubject(daily)} · Archive`),
     description: t(`${SITE.name} 历史日报，按日期归档。`, `Past issues of ${SITE.name}'s ${withSubject(daily)}, archived by date.`),
     path: "/daily/archive",
     image: "/og/pages/daily.png",
@@ -39,7 +39,7 @@ export function meta({ loaderData, location }: { loaderData?: { index: ReportInd
       archiveLd("/daily/archive", t(`${SITE.name} 日报 · 历史存档`, `${SITE.name} ${daily} · Archive`), entries, locale),
       breadcrumbLd([
         { name: SITE.name, path: "/" },
-        { name: t(withSubject("日报"), withSubject(daily)), path: "/daily" },
+        { name: t("日报", withSubject(daily)), path: "/daily" },
         { name: t("历史存档", "Archive"), path: "/daily/archive" },
       ], locale),
     ],
@@ -57,7 +57,7 @@ export default function DailyArchive() {
       <div className="@container">
         <header className="pt-5 lg:pt-0">
           <div className="flex items-center justify-between gap-4 text-ui-caption text-ink-4">
-            <span>{t(`${SITE.name} · ${withSubject("日报")}`, `${SITE.name} · ${withSubject(REPORT_NAMES_EN.daily)}`)}</span>
+            <span>{t(`${SITE.name} · 日报`, `${SITE.name} · ${withSubject(REPORT_NAMES_EN.daily)}`)}</span>
             <span>
               {t(<>共 <span className="num">{issues}</span> 期</>, <><span className="num">{formatCount(issues, "en")}</span> {issues === 1 ? "issue" : "issues"}</>)}
             </span>
@@ -80,7 +80,7 @@ export default function DailyArchive() {
                     <span className="mt-1.5 text-ui-micro-8 leading-none text-ink-4">{weekdayShort(e.key, locale)}</span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-ui-body font-bold leading-[1.55] text-ink transition-colors group-hover:text-accent">{e.title ?? t(`${withSubject("日报")} ${e.key}`, `${withSubject(REPORT_NAMES_EN.daily)} ${e.key}`)}</span>
+                    <span className="block text-ui-body font-bold leading-[1.55] text-ink transition-colors group-hover:text-accent">{e.title ?? t(`日报 ${e.key}`, `${withSubject(REPORT_NAMES_EN.daily)} ${e.key}`)}</span>
                     {!!e.count && (
                       <span className="mt-1 block text-ui-caption text-ink-4">
                         <span className="num">{e.count}</span>{` ${entriesUnit(e.count, locale)}`}

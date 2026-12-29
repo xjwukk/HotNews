@@ -136,8 +136,8 @@ export function llmsTxt(opts: LlmsAvailability): string {
   lines.push(`- [${withSubject("事件档案")}](${u("/stories")}): 按最新进展倒序归档的全部多信源${withSubject("事件")}，附综述、来源数与完整报道时间线`);
   lines.push(`- [全部动态](${u("/all")}): ${subjectAfter("全量", "资讯流")}，可按分类筛选`);
   if (opts.hasDailies) {
-    lines.push(`- [${withSubject("日报")}](${u("/daily")}): ${subjectAfter("每日", "行业精编汇总")}`);
-    lines.push(`- [日报存档](${u("/daily/archive")}): ${subjectAfter("历史", "日报归档")}`);
+    lines.push(`- [日报](${u("/daily")}): ${subjectAfter("每日", "行业精编汇总")}`);
+    lines.push(`- [日报存档](${u("/daily/archive")}): 历史日报归档`);
   }
   if (opts.hasWeekly) lines.push(`- [${withSubject("周报")}](${u("/weekly")}): ${REPORTS.descriptions.weekly}（含往期）；也可用 /api/v1/weeklies、给 Agent 的 /api/v1/agent/weekly、MCP 工具 ${T.weekly} 读取，或用 /feed/weekly.xml 订阅`);
   if (opts.hasMonthly) lines.push(`- [${withSubject("月报")}](${u("/monthly")}): ${REPORTS.descriptions.monthly}（含往期）；也可用 /api/v1/monthlies、给 Agent 的 /api/v1/agent/monthly、MCP 工具 ${T.monthly} 读取，或用 /feed/monthly.xml 订阅`);

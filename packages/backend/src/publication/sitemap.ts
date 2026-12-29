@@ -14,7 +14,7 @@ import { ENGLISH, needsEnglish } from "@aihot/contracts/english";
 import { hasEnglish } from "@aihot/contracts/reader-pages";
 import { inLanguage, localeOf, pagePath } from "@aihot/contracts/i18n";
 import { addDays, BEIJING_TIMEZONE, beijingMidnight, isValidDate, monthRange } from "@aihot/contracts/time";
-import { ABOUT, ACCESS, AGENT, POLICY, SITE, withSubject } from "@aihot/site";
+import { ABOUT, ACCESS, AGENT, POLICY, reportSubject, SITE } from "@aihot/site";
 import { config, REPO_ROOT } from "../config.ts";
 import { sha256, stableJson } from "../lib/ids.ts";
 import { matchesCacheScope, registerLocalCacheInvalidator } from "../lib/cache-notify.ts";
@@ -265,7 +265,7 @@ async function loadCoreEntries(at: Date, forSitemap: boolean): Promise<Entry[]> 
   for (const r of reports) {
     const key = `${r.kind}/${r.key}`;
     const front = reportFronts.get(key);
-    const zhLabel = `${withSubject(REPORT_NAMES[r.kind])}｜${reportDateLabel(r.kind, r.key)}`;
+    const zhLabel = `${reportSubject(REPORT_NAMES[r.kind])}｜${reportDateLabel(r.kind, r.key)}`;
     const zhNewsTitle = front ? (front.leadTitle ? `${zhLabel}：${front.leadTitle}` : zhLabel) : undefined;
     const enReady = ENGLISH !== null && (!front || areTextsReady(front.atomicTexts, reportEnMap));
     let enNewsTitle: string | null = null;

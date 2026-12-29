@@ -5,7 +5,7 @@ import type { MetaDescriptor } from "react-router";
 import { STORY_INDEX_MIN_SOURCES, type StoryDetail, type TimelineFilters } from "@aihot/contracts/site";
 import { REPORT_NAMES, REPORT_NAMES_EN, reportDateLabel, reportDateLabelEn, type ReportDetail } from "@aihot/contracts/reports";
 import { isCategoryKey, isChannelKey, sectionLabelIn, topicName } from "@aihot/contracts/taxonomy";
-import { SITE, subjectAfter, withSubject } from "@aihot/site";
+import { reportSubject, SITE, subjectAfter, withSubject } from "@aihot/site";
 import { ENGLISH, WAITING_ENGLISH_SECONDS, needsEnglish } from "@aihot/contracts/english";
 import { feedPath, hasEnglish, localizePath, ogPath, translator, type Locale, type Text } from "./i18n.ts";
 
@@ -278,7 +278,7 @@ export function siteLd(locale: Locale) {
       "@id": `${address("/", locale)}#dataset`,
       name: t(`${SITE.name} — ${withSubject("行业动态数据集")}`, `${SITE.name} — ${SITE.subject} news dataset`),
       description: t(
-        `${subjectAfter("持续更新的中文", "行业动态")}：每条附中文摘要、评分与原文出处，${subjectAfter("另有每日精选与", "日报")}，可通过 RSS 与公开 API 获取。`,
+        `${subjectAfter("持续更新的中文", "行业动态")}：每条附中文摘要、评分与原文出处，另有每日精选与日报，可通过 RSS 与公开 API 获取。`,
         `${SITE.subject} news, updated around the clock: every item has a summary, an AI score and a link to the original, plus daily top picks and the ${SITE.subject} Daily, all available via RSS and a public API.`,
       ),
       url: home,
@@ -291,7 +291,7 @@ export function siteLd(locale: Locale) {
       distribution: [
         { "@type": "DataDownload", name: t("精选 RSS", "Top Picks RSS"), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed.xml", locale)}` },
         { "@type": "DataDownload", name: t("全部动态 RSS", `All ${SITE.subject} News RSS`), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed/all.xml", locale)}` },
-        { "@type": "DataDownload", name: t(`${withSubject("日报")} RSS`, `${SITE.subject} Daily RSS`), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed/daily.xml", locale)}` },
+        { "@type": "DataDownload", name: t("日报 RSS", `${SITE.subject} Daily RSS`), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed/daily.xml", locale)}` },
         { "@type": "DataDownload", name: t(`${withSubject("周报")} RSS`, `${SITE.subject} Weekly RSS`), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed/weekly.xml", locale)}` },
         { "@type": "DataDownload", name: t(`${withSubject("月报")} RSS`, `${SITE.subject} Monthly RSS`), encodingFormat: "application/rss+xml", contentUrl: `${base}${feedPath("/feed/monthly.xml", locale)}` },
         { "@type": "DataDownload", name: t("公开 API v1", "Public API v1"), encodingFormat: "application/json", contentUrl: `${base}/api/v1/items` },
@@ -367,7 +367,7 @@ export function reportTitle(report: ReportDetail, locale: Locale): string {
   }
   const t = translator(locale);
   const name = t(
-    `${withSubject(REPORT_NAMES[report.kind])}｜${reportDateLabel(report.kind, report.key)}`,
+    `${reportSubject(REPORT_NAMES[report.kind])}｜${reportDateLabel(report.kind, report.key)}`,
     `${SITE.subject} ${REPORT_NAMES_EN[report.kind]} | ${reportDateLabelEn(report.kind, report.key)}`,
   );
   return lead ? t(`${name}：${lead}`, `${name}: ${lead}`) : name;
