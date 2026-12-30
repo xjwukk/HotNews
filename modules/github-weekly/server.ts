@@ -1,9 +1,12 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { defineServerModule } from "@aihot/backend/modules";
 import { collectionEnabled } from "@aihot/backend/config";
+import { sql } from "@aihot/backend/db";
+import { proxyBodyImages } from "@aihot/backend/media/imgproxy";
 import { siteUrl } from "@aihot/backend/publication/links";
 import { readWeekly, refreshWeekly, weekWindow } from "./backend/weekly.ts";
 import { INTRO_STEP } from "./backend/intro.ts";
+import { GITHUB_REPO_PATTERN, loadReadme } from "./backend/readme.ts";
 
 export default defineServerModule({
   name: "github-weekly",
@@ -49,6 +52,31 @@ export default defineServerModule({
         const data = await readWeekly(week);
         return reply.header("Cache-Control", "public, max-age=300, s-maxage=300").send(data);
       } catch {
+        return reply.code(503).header("Cache-Control", "no-store").send({ error: "unavailable" });
+      }
+    });
+
+    app.get("/api/modules/github-weekly/readme", async (req: FastifyRequest, reply: FastifyReply) => {
+      const raw = (req.query as { repo?: unknown } | undefined)?.repo;
+      const repo = typeof raw === "string" ? raw.trim() : "";
+      if (!GITHUB_REPO_PATTERN.test(repo)) {
+        return reply.code(400).header("Cache-Control", "no-store").send({ error: "invalid_repo" });
+      }
+      try {
+        const listed = await sql`SELECT 1 FROM github_weekly_entries WHERE repo = ${repo} LIMIT 1`;
+        if (listed.length === 0) {
+          return reply.code(404).header("Cache-Control", "no-store").send({ error: "not_in_weekly_list" });
+        }
+        const readme = await loadReadme(repo);
+        if (!readme) {
+          return reply.code(404).header("Cache-Control", "no-store").send({ error: "readme_not_found" });
+        }
+        return reply.header("Cache-Control", "public, max-age=600, s-maxage=600").send({
+          ...readme,
+          html: proxyBodyImages(readme.html),
+        });
+      } catch (error) {
+        req.log.error({ err: error, repo }, "github weekly readme error");
         return reply.code(503).header("Cache-Control", "no-store").send({ error: "unavailable" });
       }
     });

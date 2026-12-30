@@ -30,3 +30,15 @@ export interface GitHubWeeklyResponse {
   issue: GitHubWeeklyIssue | null;
   weeks: GitHubWeeklyWeek[];
 }
+
+export type GitHubReadmeLanguage = "zh" | "en" | "other";
+
+/** A project's full README, rendered to sanitized HTML; Chinese versions are preferred when the repo has one. */
+export interface GitHubWeeklyReadme {
+  repo: string;
+  path: string;
+  language: GitHubReadmeLanguage;
+  html: string;
+  url: string;
+  truncated: boolean;
+}

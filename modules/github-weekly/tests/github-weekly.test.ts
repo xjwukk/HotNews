@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import Fastify from "fastify";
 import { fetchWeekly, parseSearchJson, parseTrendingHtml, weekWindow } from "../backend/weekly.ts";
 import { tidyIntro, withIntros, type IntroDeps } from "../backend/intro.ts";
+import {
+  detectReadmeLanguage, linkedChineseReadmes, loadReadme, pickReadmeFile, readmeNameKind, renderReadme, type ReadmeFetch,
+} from "../backend/readme.ts";
+import serverModule from "../server.ts";
 
 const TRENDING_HTML = `
 <article class="Box-row">
@@ -130,4 +135,176 @@ test("tidyIntro makes one plain paragraph and gives up on an empty answer", () =
   assert.equal(tidyIntro("   \n "), null);
   const long = tidyIntro("字".repeat(400));
   assert.ok(long && long.length <= 161 && long.endsWith("…"));
+});
+
+const repoFile = (name: string, type = "file", repo = "acme/rocket") => ({
+  name,
+  path: name,
+  type,
+  download_url: `https://raw.githubusercontent.com/${repo}/main/${name}`,
+});
+
+test("pickReadmeFile prefers Chinese READMEs, then the default README, then English ones", () => {
+  assert.equal(pickReadmeFile([repoFile("README.md"), repoFile("README.en.md"), repoFile("README.zh-CN.md")])?.name, "README.zh-CN.md");
+  assert.equal(pickReadmeFile([repoFile("README.md"), repoFile("README_EN.md")])?.name, "README.md");
+  assert.equal(pickReadmeFile([repoFile("README.md", "dir"), repoFile("README_EN.md")])?.name, "README_EN.md");
+  assert.equal(pickReadmeFile([repoFile("CONTRIBUTING.md")]), null);
+  assert.equal(readmeNameKind("README.zh-CN.md"), "zh");
+  assert.equal(readmeNameKind("README_CN.md"), "zh");
+  assert.equal(readmeNameKind("README-en.md"), "en");
+  assert.equal(readmeNameKind("README.md"), "plain");
+});
+
+test("linkedChineseReadmes finds a Chinese translation linked from the default README", () => {
+  const horizon = "**English** · [简体中文](docs/i18n/README.zh.md) · [日本語](docs/i18n/README.ja.md)";
+  assert.deepEqual(linkedChineseReadmes(horizon, "Thysrael/Horizon", "README.md"), ["docs/i18n/README.zh.md"]);
+  const absolute = "[简体中文](https://github.com/acme/rocket/blob/main/docs/zh/README.md)";
+  assert.deepEqual(linkedChineseReadmes(absolute, "acme/rocket", "README.md"), ["docs/zh/README.md"]);
+  assert.deepEqual(linkedChineseReadmes("[中文](docs/assets/logo.png)", "acme/rocket", "README.md"), []);
+});
+
+test("detectReadmeLanguage tells Chinese README text from English", () => {
+  const zh = "# 项目介绍\n\n这是一个用于处理数据的开源工具，支持多种输入格式，安装后即可直接使用。".repeat(3);
+  const en = "# Project\n\nAn open-source toolkit for processing data with many input formats.";
+  assert.equal(detectReadmeLanguage(zh), "zh");
+  assert.equal(detectReadmeLanguage(en), "en");
+  assert.equal(detectReadmeLanguage(""), "other");
+});
+
+test("renderReadme resolves relative links and images and drops unsafe markup", () => {
+  const html = renderReadme(
+    "# 项目\n\n[指南](docs/guide.md#start) [坏](javascript:alert)\n\n![示意图](docs/demo.png)\n\n<script>alert(1)</script>\n\n## 安装\n\n内容",
+    "acme/rocket",
+    "README.zh-CN.md",
+  );
+  assert.match(html, /<h2 id="项目">项目<\/h2>/);
+  assert.match(html, /href="https:\/\/github\.com\/acme\/rocket\/blob\/HEAD\/docs\/guide\.md#start"/);
+  assert.match(html, /target="_blank"/);
+  assert.match(html, /src="https:\/\/raw\.githubusercontent\.com\/acme\/rocket\/HEAD\/docs\/demo\.png"/);
+  assert.match(html, /<h2 id="安装">安装<\/h2>/);
+  assert.doesNotMatch(html, /<script|javascript:/i);
+});
+
+function fakeReadmeFetch(handlers: Record<string, () => { status: number; text: string; truncated?: boolean }>) {
+  const calls: Array<{ url: string; headers: Record<string, string> }> = [];
+  const fetch: ReadmeFetch = async (url, headers) => {
+    calls.push({ url, headers });
+    const key = url in handlers ? url : Object.keys(handlers).find((prefix) => url.startsWith(prefix));
+    if (!key) throw new Error(`unexpected fetch ${url}`);
+    return handlers[key]!();
+  };
+  return { fetch, calls };
+}
+
+test("loadReadme downloads the Chinese README first and caches the result", async () => {
+  const repo = "acme/zh-readme-test";
+  const listing = [
+    repoFile("README.md", "file", repo),
+    repoFile("README.zh-CN.md", "file", repo),
+  ];
+  const { fetch, calls } = fakeReadmeFetch({
+    [`https://api.github.com/repos/${repo}/contents/README.zh-CN.md`]: () => ({
+      status: 200,
+      text: "# 中文说明\n\n这是一个用于处理数据的开源工具，支持多种输入格式，安装后即可直接使用。".repeat(2),
+    }),
+    "https://api.github.com/": () => ({ status: 200, text: JSON.stringify(listing) }),
+  });
+  const now = 1_800_000_000_000;
+  const first = await loadReadme(repo, { fetch, token: "secret-token", now });
+  assert.equal(first?.path, "README.zh-CN.md");
+  assert.equal(first?.language, "zh");
+  assert.match(first!.html, /中文说明/);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every((c) => c.headers.authorization === "Bearer secret-token"));
+
+  const again = await loadReadme(repo, { fetch, token: "secret-token", now: now + 1000 });
+  assert.deepEqual(again, first);
+  assert.equal(calls.length, 2);
+});
+
+test("loadReadme falls back to the raw download URL when the Contents API cannot serve the file", async () => {
+  const repo = "acme/raw-fallback-test";
+  const listing = [repoFile("README.md", "file", repo)];
+  const { fetch, calls } = fakeReadmeFetch({
+    [`https://api.github.com/repos/${repo}/contents/README.md`]: () => ({ status: 403, text: "too large" }),
+    [`https://api.github.com/repos/${repo}/contents/`]: () => ({ status: 200, text: JSON.stringify(listing) }),
+    "https://raw.githubusercontent.com/": () => ({
+      status: 200,
+      text: "# Project\n\nAn open-source toolkit for processing data with many input formats.",
+    }),
+  });
+  const readme = await loadReadme(repo, { fetch, token: "secret-token" });
+  assert.equal(readme?.path, "README.md");
+  assert.equal(calls.length, 3);
+  assert.equal(calls.find((c) => c.url.startsWith("https://raw.githubusercontent.com/"))?.headers.authorization, undefined);
+});
+
+test("loadReadme follows a Chinese translation linked from the default README", async () => {
+  const repo = "acme/linked-zh-test";
+  const listing = [repoFile("README.md", "file", repo)];
+  const defaultMd = `**English** · [简体中文](docs/i18n/README.zh.md) · [日本語](docs/i18n/README.ja.md)\n\n${"An open-source toolkit for processing data. ".repeat(5)}`;
+  const zhMd = `# 中文说明\n\n${"这是一个用于处理数据的开源工具，支持多种输入格式。".repeat(5)}`;
+  const { fetch, calls } = fakeReadmeFetch({
+    [`https://api.github.com/repos/${repo}/contents/README.md`]: () => ({ status: 200, text: defaultMd }),
+    [`https://api.github.com/repos/${repo}/contents/docs/i18n/README.zh.md`]: () => ({ status: 200, text: zhMd }),
+    "https://api.github.com/": () => ({ status: 200, text: JSON.stringify(listing) }),
+  });
+  const readme = await loadReadme(repo, { fetch, token: null });
+  assert.equal(readme?.path, "docs/i18n/README.zh.md");
+  assert.equal(readme?.language, "zh");
+  assert.match(readme!.html, /中文说明/);
+  assert.match(readme!.url, /\/blob\/HEAD\/docs\/i18n\/README\.zh\.md$/);
+  assert.equal(calls.length, 3);
+});
+
+test("loadReadme falls back to the default English README when there is no Chinese one", async () => {
+  const repo = "acme/en-readme-test";
+  const listing = [repoFile("README.md", "file", repo)];
+  const { fetch } = fakeReadmeFetch({
+    [`https://api.github.com/repos/${repo}/contents/README.md`]: () => ({
+      status: 200,
+      text: "# Project\n\nAn open-source toolkit for processing data with many input formats.",
+    }),
+    "https://api.github.com/": () => ({ status: 200, text: JSON.stringify(listing) }),
+  });
+  const readme = await loadReadme(repo, { fetch, token: null });
+  assert.equal(readme?.path, "README.md");
+  assert.equal(readme?.language, "en");
+});
+
+test("loadReadme uses GitHub's default lookup for a README outside the repository root", async () => {
+  const repo = "acme/docs-readme-test";
+  const { fetch, calls } = fakeReadmeFetch({
+    [`https://api.github.com/repos/${repo}/contents/.github/README.md`]: () => ({
+      status: 200,
+      text: "# Project\n\nAn open-source toolkit for processing data with many input formats.",
+    }),
+    [`https://api.github.com/repos/${repo}/contents/`]: () => ({ status: 200, text: "[]" }),
+    [`https://api.github.com/repos/${repo}/readme`]: () => ({
+      status: 200,
+      text: JSON.stringify({ path: ".github/README.md", download_url: `https://raw.githubusercontent.com/${repo}/main/.github/README.md` }),
+    }),
+  });
+  const readme = await loadReadme(repo, { fetch, token: null });
+  assert.equal(readme?.path, ".github/README.md");
+  assert.match(readme!.url, /\/blob\/HEAD\/\.github\/README\.md$/);
+  assert.equal(calls.length, 3);
+});
+
+test("loadReadme returns null when the repository has no README", async () => {
+  const repo = "acme/no-readme-test";
+  const { fetch } = fakeReadmeFetch({
+    "https://api.github.com/": () => ({ status: 404, text: "{}" }),
+  });
+  assert.equal(await loadReadme(repo, { fetch, token: null }), null);
+});
+
+test("the README endpoint rejects an invalid repository name", async () => {
+  const app = Fastify();
+  serverModule.http?.(app);
+  const res = await app.inject({ method: "GET", url: "/api/modules/github-weekly/readme?repo=not-a-repo" });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.headers["cache-control"], "no-store");
+  assert.deepEqual(res.json(), { error: "invalid_repo" });
+  await app.close();
 });

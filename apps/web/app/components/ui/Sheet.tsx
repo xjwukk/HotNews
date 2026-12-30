@@ -18,11 +18,13 @@ export const sheetChoice = (on: boolean) => `flex h-12 items-center justify-betw
 /** The tick that ends the choice in use. */
 export const ChoiceTick = () => <IconCheck size={19} strokeWidth={2.2} />;
 
-export function Sheet({ open, onClose, title, children, label, centered = false }: {
+export function Sheet({ open, onClose, title, children, label, centered = false, wide = false }: {
   open: boolean;
   onClose: () => void;
   /** From sm up, a dialog in the middle of the screen instead (the share poster). */
   centered?: boolean;
+  /** A wider dialog for long reading (project READMEs). */
+  wide?: boolean;
   title?: ReactNode;
   children: ReactNode;
   /** Accessible name when there is no visible title. */
@@ -180,7 +182,7 @@ export function Sheet({ open, onClose, title, children, label, centered = false 
           aria-labelledby={title ? titleId : undefined}
           aria-label={title ? undefined : label}
           tabIndex={-1}
-          className={`sheet-panel relative mx-auto flex max-h-[88dvh] w-full max-w-[640px] flex-col rounded-t-sheet bg-surface shadow-[0_-12px_40px_rgba(0,0,0,0.16)] outline-none ${centered ? "sheet-centered sm:w-auto sm:min-w-[400px] sm:rounded-sheet sm:pb-2" : ""}`}
+          className={`sheet-panel relative mx-auto flex max-h-[88dvh] w-full flex-col rounded-t-sheet bg-surface shadow-[0_-12px_40px_rgba(0,0,0,0.16)] outline-none ${wide ? (centered ? "max-w-[880px] sm:w-full" : "max-w-[880px]") : centered ? "max-w-[640px] sm:w-auto sm:min-w-[400px]" : "max-w-[640px]"} ${centered ? "sheet-centered sm:rounded-sheet sm:pb-2" : ""}`}
         >
           <div ref={handle} className="touch-none select-none">
             <span aria-hidden="true" className={`mx-auto mt-[7px] block h-[5px] w-9 rounded-full bg-line-strong ${centered ? "sm:invisible" : ""}`} />

@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { useLoaderData, type MetaFunction } from "react-router";
-import type { GitHubWeeklyResponse } from "@aihot/github-weekly/types";
+import type { GitHubWeeklyEntry, GitHubWeeklyReadme, GitHubWeeklyResponse } from "@aihot/github-weekly/types";
 import { useT, L, localeOf, translator } from "@aihot/web/lib/i18n";
 import { cachedPage, loadOr404 } from "@aihot/web/lib/api.server";
 import { pageReuse } from "@aihot/web/lib/page-reuse";
@@ -7,6 +8,8 @@ import { breadcrumbLd, pageMeta } from "@aihot/web/lib/seo";
 import { AsideCard, EmptyState, ReadingLayout } from "@aihot/web/components/ui/Page";
 import { PhoneBar } from "@aihot/web/components/shell/PhoneBar";
 import { IconGithub, IconExternal } from "@aihot/web/components/icons";
+import { Sheet } from "@aihot/web/components/ui/Sheet";
+import { ArticleBody } from "@aihot/web/features/item/ArticleBody";
 import { Link } from "@aihot/web/lib/link";
 import { formatCount } from "@aihot/web/lib/format";
 import type { Screen } from "@aihot/web/components/shell/screens";
@@ -40,11 +43,97 @@ function weekRange(start: string, end: string): string {
   return `${start} ~ ${end}`;
 }
 
+type ReadmeState =
+  | { status: "loading" }
+  | { status: "ready"; data: GitHubWeeklyReadme }
+  | { status: "error" };
+
+function ReadmePanel({ entry }: { entry: GitHubWeeklyEntry }) {
+  const t = useT();
+  const [state, setState] = useState<ReadmeState>({ status: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+    fetch(`/api/modules/github-weekly/readme?repo=${encodeURIComponent(entry.repo)}`, {
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as GitHubWeeklyReadme;
+        if (!controller.signal.aborted) setState({ status: "ready", data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ status: "error" });
+      });
+    return () => controller.abort();
+  }, [entry.repo]);
+
+  if (state.status === "loading") {
+    return <div className="px-5 py-8 text-ui-label text-ink-3">{t("正在读取 README…", "Loading README…")}</div>;
+  }
+  if (state.status === "error") {
+    return (
+      <div className="px-5 py-8">
+        <p className="text-ui-label leading-[1.75] text-ink-2">
+          {t(
+            "暂时无法读取这个项目的 README，请稍后再试，或到 GitHub 查看仓库。",
+            "Could not load this project's README. Try again later or open the repository on GitHub.",
+          )}
+        </p>
+        <a
+          href={entry.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-1 text-ui-label font-medium text-accent hover:underline"
+        >
+          {t("在 GitHub 打开", "Open on GitHub")}
+          <IconExternal size={13} />
+        </a>
+      </div>
+    );
+  }
+  const { data } = state;
+  return (
+    <div className="px-5 pb-6">
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui-caption text-ink-3">
+        <span>{data.path}</span>
+        {data.language === "zh" ? <span>{t("中文版", "Chinese")}</span> : data.language === "en" ? <span>English</span> : null}
+        <a
+          href={entry.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-accent hover:underline"
+        >
+          {t("在 GitHub 打开", "Open on GitHub")}
+          <IconExternal size={12} />
+        </a>
+      </div>
+      {data.truncated ? (
+        <p className="mb-4 text-ui-caption leading-[1.7] text-ink-4">
+          {t(
+            "README 过长，这里只显示前一部分，完整内容请到 GitHub 查看。",
+            "This README is long; only the beginning is shown here. Open GitHub for the full file.",
+          )}
+        </p>
+      ) : null}
+      <ArticleBody html={data.html} bodyKey={`readme:${entry.repo}:${data.path}`} />
+    </div>
+  );
+}
+
 export default function GitHubWeeklyPage() {
   const t = useT();
   const data = useLoaderData<typeof loader>() as GitHubWeeklyResponse;
   const issue = data.issue;
   const weeks = data.weeks;
+  const [readmeEntry, setReadmeEntry] = useState<GitHubWeeklyEntry | null>(null);
+  const [readmeOpen, setReadmeOpen] = useState(false);
+  const openReadme = (entry: GitHubWeeklyEntry) => {
+    setReadmeEntry(entry);
+    setReadmeOpen(true);
+  };
 
   const aside = (
     <>
@@ -89,7 +178,10 @@ export default function GitHubWeeklyPage() {
             {t("GitHub 周榜", "GitHub Weekly")}
           </h1>
           <p className="mt-1.5 text-ui-label text-ink-3">
-            {t("每周热点项目 Top10，按当周热度整理。", "The top 10 trending projects of the week.")}
+            {t(
+              "每周热点项目 Top10，按当周热度整理。点击项目名查看完整 README（优先中文，其次英文）。",
+              "The top 10 trending projects of the week. Click a project to read its full README (Chinese first, then English).",
+            )}
           </p>
         </header>
 
@@ -111,15 +203,24 @@ export default function GitHubWeeklyPage() {
                 <li key={`${e.rank}-${e.repo}`} className="flex gap-4 px-4 py-4 sm:px-5">
                   <span className="num w-6 shrink-0 pt-0.5 text-ui-body-lg font-bold text-accent">{e.rank}</span>
                   <div className="min-w-0 flex-1">
-                    <a
-                      href={e.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex max-w-full items-center gap-1 break-all text-ui-body font-semibold text-ink transition-colors hover:text-accent"
-                    >
-                      <span className="truncate">{e.repo}</span>
-                      <IconExternal size={13} className="shrink-0 text-ink-4" />
-                    </a>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openReadme(e)}
+                        className="inline-flex min-w-0 max-w-full items-center gap-1 break-all text-left text-ui-body font-semibold text-ink transition-colors hover:text-accent"
+                      >
+                        <span className="truncate">{e.repo}</span>
+                      </button>
+                      <a
+                        href={e.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t(`${e.repo} 在 GitHub 打开`, `Open ${e.repo} on GitHub`)}
+                        className="shrink-0 text-ink-4 transition-colors hover:text-accent"
+                      >
+                        <IconExternal size={13} />
+                      </a>
+                    </div>
                     {e.introZh ? <p className="mt-1.5 text-ui-label leading-[1.75] text-ink-2">{e.introZh}</p> : null}
                     {e.description ? <p className="mt-1 line-clamp-1 text-ui-caption leading-[1.7] text-ink-4">{e.description}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui-caption text-ink-4">
@@ -134,6 +235,15 @@ export default function GitHubWeeklyPage() {
           </>
         )}
       </ReadingLayout>
+      <Sheet
+        open={readmeOpen}
+        onClose={() => setReadmeOpen(false)}
+        title={readmeEntry?.repo ?? t("项目 README", "Project README")}
+        centered
+        wide
+      >
+        {readmeEntry ? <ReadmePanel entry={readmeEntry} /> : null}
+      </Sheet>
     </>
   );
 }

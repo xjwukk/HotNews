@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { SiteItemDetail } from "@aihot/contracts/site";
 import type { ItemPagePart } from "@aihot/web/modules";
 import { ArticleBody } from "@aihot/web/features/item/ArticleBody";
+import { IconExternal } from "@aihot/web/components/icons";
 import { useT } from "@aihot/web/lib/i18n";
 
 interface PrivateBody {
@@ -52,11 +53,25 @@ function OwnerBody({ item, fallback }: { item: SiteItemDetail; fallback: ReactNo
     };
   }, [item.id, item.channel, item.readingMode, item.body]);
 
-  if (state.auth !== "in" || !state.body) return <>{fallback}</>;
+  const originalLink = item.channel === "news" && !item.body ? (
+    <p className="mt-7 rounded-control bg-bg-sunk px-4 py-3 text-ui-label-lg leading-relaxed text-ink-3">
+      <a
+        href={item.links.original}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+      >
+        {t("原文链接", "Original article")}
+        <IconExternal size={13} />
+      </a>
+    </p>
+  ) : fallback;
+
+  if (state.auth !== "in" || !state.body) return <>{originalLink}</>;
   return (
     <section className="mt-9 border-t border-line pt-4 xl:mt-10">
       <div className="mb-6 flex items-center justify-between gap-3">
-        <span className="text-ui-caption text-ink-4">{t("正文（仅管理员可见）", "Full text (admin only)")}</span>
+        <span className="text-ui-caption text-ink-4">{t("正文", "Full text")}</span>
       </div>
       <ArticleBody bodyKey={`${item.id}:private`} html={state.body.html} />
     </section>
