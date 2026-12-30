@@ -178,10 +178,7 @@ export default function GitHubWeeklyPage() {
             {t("GitHub 周榜", "GitHub Weekly")}
           </h1>
           <p className="mt-1.5 text-ui-label text-ink-3">
-            {t(
-              "每周热点项目 Top10，按当周热度整理。点击项目名查看完整 README（优先中文，其次英文）。",
-              "The top 10 trending projects of the week. Click a project to read its full README (Chinese first, then English).",
-            )}
+            {t("每周热点项目 Top10，按当周热度整理。", "The top 10 trending projects of the week.")}
           </p>
         </header>
 
